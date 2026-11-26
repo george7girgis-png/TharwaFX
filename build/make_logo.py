@@ -154,6 +154,19 @@ def main(satoshi, ghorab):
         x = ICON_W * k + 46
         return icon(white, green, 0, 0, k) + place(parts, b, x, h - en_h - 4, height=en_h), x + w, h
 
+    def tile(white, green, frame):
+        """The header logo: the icon in a rounded green-framed tile, then TharwaFX. Proportions measured on the
+        brand's tile lockup: frame 2% of the tile, corner 22%, icon 75.5% of the tile height, words 57.5% tall,
+        starting 21.5% down and 23% of a tile after it."""
+        parts, b = english(satoshi, white, green)
+        box = 300
+        k = box * .755 / ICON_H
+        art = (f'<rect x="3" y="3" width="{box - 6}" height="{box - 6}" rx="63" fill="none" stroke="{frame}" stroke-width="6"/>'
+               + icon(white, green, (box - ICON_W * k) / 2, (box - ICON_H * k) / 2, k))
+        en_h, x = box * .575, box * 1.23
+        w = (b[2] - b[0]) * en_h / (b[3] - b[1])
+        return art + place(parts, b, x, box * .215, height=en_h), x + w, box
+
     pad = 4
     dark = lockup(WHITE, GREEN)
     full_w = TEXT_X + en_w
@@ -171,6 +184,8 @@ def main(satoshi, ghorab):
     files["logo-stacked-light.svg"] = svg(w + 2 * pad, h + 2 * pad, body, -pad, -pad)
     body, w, h = english_only(WHITE, GREEN, GREEN)
     files["logo-en.svg"] = svg(w + 2 * pad, h + 2 * pad, body, -pad, -pad)
+    body, w, h = tile(WHITE, GREEN, GREEN)
+    files["logo-tile.svg"] = svg(w + 2 * pad, h + 2 * pad, body, -pad, -pad)
     body, w, h = one_line(WHITE, GREEN)
     files["logo-line.svg"] = svg(w + 2 * pad, h + 2 * pad, body, -pad, -pad)
     for name, data in files.items():

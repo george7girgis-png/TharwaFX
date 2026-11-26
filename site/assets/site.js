@@ -1161,3 +1161,11 @@ window.TFX_MOTION_RATE = 0.5;
   }
   draw(); setInterval(tick, 1400);
 })();
+
+/* See-through header over the hero: measure the top bar and header so the hero slides exactly under them. */
+(function () {
+  var body = document.body; if (!body.classList.contains('over-hero')) return;
+  var top = document.querySelector('.top'), nav = document.getElementById('nav');
+  function fit() { body.style.setProperty('--chrome-h', ((top ? top.offsetHeight : 0) + (nav ? nav.offsetHeight : 0)) + 'px'); }
+  fit(); addEventListener('resize', fit);
+})();

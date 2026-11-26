@@ -1192,3 +1192,25 @@ h1,.cta-band h2,.platform-copy h2{font-weight:700}
 
 :root[data-site=light] .nav.is-scrolled{background:#fffffff7;box-shadow:0 8px 30px rgba(13,18,16,.08);border-bottom-color:var(--line)}
 :root[data-site=light] .nav{background:#ffffffe6}
+
+/* ===== Header logo: the icon in its green-framed tile beside TharwaFX (brand tile lockup) ===== */
+.nav .lg-tile svg{height:var(--lg-h,44px)}
+@media (max-width:767px){.nav .lg-tile svg{height:36px}}
+
+/* ===== See-through top bar and header while over the hero =====
+   The page's first block slides up under the top bar and header (its top border is transparent, so its own
+   background shows through); once the page scrolls the header turns solid again (.is-scrolled). */
+body.over-hero{--chrome-h:113px}
+body.over-hero .top{position:relative;z-index:39;background:transparent;border-bottom-color:rgba(var(--x1r),.1)}
+body.over-hero .nav:not(.is-scrolled){background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-bottom-color:rgba(var(--x1r),.1)}
+body.over-hero main{margin-top:calc(-1 * var(--chrome-h))}
+body.over-hero main>:first-child{border-top:var(--chrome-h) solid transparent}
+body.over-hero main>:first-child>.media,body.over-hero main>:first-child>.ai-bg,body.over-hero main>:first-child>.ai-home-grid{top:calc(-1 * var(--chrome-h))}
+body.over-hero .h3-hero{min-height:min(calc(100svh - 34px),980px)}
+body.over-hero .mega:not([hidden]){background:var(--s0)}
+/* over a dark photo the top stays in the dark palette, also in the light theme */
+body.over-dark .top,body.over-dark .nav:not(.is-scrolled){color-scheme:dark;--s0:#0A0D12;--s4:#222933;--x0:#F2F4F6;--x1:#ffffff;--x2:#A9B2BD;--x3:#7C8794;--x1r:255,255,255;--t2:#A9B2BD;--g:#34E834;color:var(--x0)}
+body.over-dark .nav:not(.is-scrolled) .lg{color:var(--x1);--g:#34E834}
+@media (max-width:600px){body.over-hero .h3-hero{min-height:auto}}
+.nav .wrap>a:has(.lg-tile){margin-inline-end:28px}
+@media (max-width:1240px){.nav .wrap>a:has(.lg-tile){margin-inline-end:12px}.nav .lg-tile svg{height:38px}}

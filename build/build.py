@@ -110,15 +110,17 @@ def brand_svg(name):
     s = open(os.path.join(BRAND, name), encoding="utf-8").read().strip()
     s = re.sub(r"<title>.*?</title>", "", s)
     s = s.replace(' xmlns="http://www.w3.org/2000/svg"', "").replace(' role="img" aria-label="TharwaFX"', ' aria-hidden="true" focusable="false"')
-    return s.replace('fill="#FFFFFF"', 'fill="currentColor"').replace('fill="#34E834"', 'fill="var(--g)"')
+    return (s.replace('fill="#FFFFFF"', 'fill="currentColor"').replace('fill="#34E834"', 'fill="var(--g)"')
+            .replace('stroke="#34E834"', 'stroke="var(--g)"'))
 
 
-LOCKUP, LINE, ICON = brand_svg("logo.svg"), brand_svg("logo-line.svg"), brand_svg("icon.svg")
+LOCKUP, LINE, ICON, TILE = brand_svg("logo.svg"), brand_svg("logo-line.svg"), brand_svg("icon.svg"), brand_svg("logo-tile.svg")
 
 
 def logo(height=40, kind="full"):
-    """The TharwaFX lockup (icon, TharwaFX and ثروة للتداول) or, with kind="line", the icon and TharwaFX on one line."""
-    svg = LOCKUP if kind == "full" else LINE
+    """The TharwaFX lockup (icon, TharwaFX and ثروة للتداول); kind="tile" is the icon in its green-framed tile beside
+    TharwaFX (the header logo), kind="line" the bare icon and TharwaFX on one line."""
+    svg = {"full": LOCKUP, "tile": TILE}.get(kind, LINE)
     return f'<span class="lg lg-{kind}" style="--lg-h:{height}px">{svg}</span>'
 
 
@@ -136,7 +138,7 @@ def rebrand():
             if f.endswith((".html", ".json")):
                 path = os.path.join(here, f)
                 text = open(path, encoding="utf-8").read()
-                new = OLD_LOGO.sub(lambda m: logo(int(m.group(1)) * 2) if m.group(2) else logo(round(int(m.group(1)) * 1.3), "line"), text)
+                new = OLD_LOGO.sub(lambda m: logo(int(m.group(1)) * 2) if m.group(2) else logo(round(int(m.group(1)) * 1.6), "tile"), text)
                 new = OLD_ICON.sub(lambda m: ICON.replace("<svg ", f'<svg height="{m.group(1)}" ', 1), new)
                 new = new.replace("TharwaFx", "TharwaFX")
                 if f.endswith(".html"):
@@ -283,7 +285,7 @@ def header(lang, path):
     return f'''<a class="skip" href="#main">{t["skip"]}</a>
 <div class="risk">{t["risk"]}</div>
 <div class="top"><div class="wrap"><ul><li class="cur"><a href="{localize("/", lang)}">{t["traders"]}</a></li><li><a href="{localize("/partners", lang)}">{t["partners"]}</a></li></ul><ul><li class="hide-s"><a href="{localize("/platforms/webtrader", lang)}">WebTrader</a></li><li class="hide-s"><a href="{localize("/tools/calendar", lang)}">{t["cal"]}</a></li><li class="hide-s"><a href="{localize("/contact", lang)}">{t["contact"]}</a></li><li class="lang"><a href="{other}" hreflang="{"ar" if lang == "en" else "en"}" lang="{"ar" if lang == "en" else "en"}">{t["other"]}</a></li></ul></div></div>
-<header class="nav" id="nav"><div class="wrap"><a href="{localize("/", lang)}" aria-label="TharwaFX home">{logo(34, "line")}</a><ul class="nav-l">{"".join(nav_items)}</ul><a class="srch" href="{localize("/search", lang)}" aria-label="{t["search"]}">{SEARCH_ICO}</a><button type="button" class="theme-t" data-theme-toggle aria-label="{t["theme"]}">{THEME_ICO}</button><div class="acts"><a class="b o sm" href="{localize("/login", lang)}">{t["login"]}</a><a class="b p sm" href="{localize("/register", lang)}">{t["open"]}</a></div><button type="button" class="burger" aria-expanded="false" aria-controls="drawer" aria-label="{t["menu"]}"><i></i><i></i><i></i></button></div>{"".join(panels)}<div class="drawer" id="drawer" hidden><div class="drawer-b">{"".join(drawer)}<div class="drawer-a"><a class="b o w" href="{localize("/login", lang)}">{t["login"]}</a><a class="b p w" href="{localize("/register", lang)}">{t["open"]}</a><a class="lk" href="{other}">{t["other"]}</a></div></div></div></header>'''
+<header class="nav" id="nav"><div class="wrap"><a href="{localize("/", lang)}" aria-label="TharwaFX home">{logo(44, "tile")}</a><ul class="nav-l">{"".join(nav_items)}</ul><a class="srch" href="{localize("/search", lang)}" aria-label="{t["search"]}">{SEARCH_ICO}</a><button type="button" class="theme-t" data-theme-toggle aria-label="{t["theme"]}">{THEME_ICO}</button><div class="acts"><a class="b o sm" href="{localize("/login", lang)}">{t["login"]}</a><a class="b p sm" href="{localize("/register", lang)}">{t["open"]}</a></div><button type="button" class="burger" aria-expanded="false" aria-controls="drawer" aria-label="{t["menu"]}"><i></i><i></i><i></i></button></div>{"".join(panels)}<div class="drawer" id="drawer" hidden><div class="drawer-b">{"".join(drawer)}<div class="drawer-a"><a class="b o w" href="{localize("/login", lang)}">{t["login"]}</a><a class="b p w" href="{localize("/register", lang)}">{t["open"]}</a><a class="lk" href="{other}">{t["other"]}</a></div></div></div></header>'''
 
 
 def footer(lang):
@@ -296,6 +298,14 @@ def footer(lang):
 <div class="leg">{t["legal"]}<div class="row sb mt16 wr"><span>© 2026 [Legal entity]</span><span>{bottom}</span></div></div></div></footer>
 <div class="cookie" id="cookie" hidden role="dialog" aria-labelledby="cookie-t"><div><b id="cookie-t">{t["cookie_t"]}</b><p class="sm mut mt8">{t["cookie_d"]}</p></div><div class="row wr"><button type="button" class="b p sm" data-cookie="all">{t["accept"]}</button><button type="button" class="b q sm" data-cookie="essential">{t["essential"]}</button></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>'''
+
+
+def over_hero(main, shell):
+    """Pages that open on a hero get a see-through top bar and header over it (assets/site.css .over-hero)."""
+    if not shell or not re.match(r'\s*<(?:section|div) class="(?:h3-hero|hero|ai-hero)[ "]', main):
+        return ""
+    dark = re.match(r'\s*<(?:section|div) class="(?:hero has-img|ai-hero)', main)
+    return ' class="over-hero over-dark"' if dark else ' class="over-hero"'
 
 
 def page(lang, path, title, desc, main, sid="", shell=True):
@@ -326,7 +336,7 @@ def page(lang, path, title, desc, main, sid="", shell=True):
 <link rel="stylesheet" href="/assets/site.css?v={VERSION}">
 <script defer src="/assets/site.js?v={VERSION}"></script>
 </head>
-<body data-page="{sid.split(":")[0]}">
+<body data-page="{sid.split(":")[0]}"{over_hero(main, shell)}>
 {header(lang, path) if shell else ""}
 <main id="main">
 {main}
