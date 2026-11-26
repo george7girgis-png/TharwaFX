@@ -2,6 +2,7 @@
 a full-bleed 3D hero with centred sliding headlines and a stats bar, live markets with tabs, why TharwaFX, platforms,
 accounts, the app, three steps and a closing band. English and Arabic copy live side by side here."""
 import json
+import re
 
 import build as B
 
@@ -187,7 +188,9 @@ T["en"].update(
     gm=[("Forex", "/markets/forex"), ("Metals", "/markets/metals"), ("Indices", "/markets/indices"), ("Commodities", "/markets/commodities"), ("Shares", "/markets/stocks"), ("Crypto", "/markets/crypto")],
     mo_h="Your money, your way",
     mo=[("Instant deposits", "Cards, Apple Pay and Google Pay land in seconds."), ("Fast withdrawals", "Most requests processed the same working day."), ("No fees from us", "We charge nothing to deposit or withdraw.")],
-    mo_btn="Payment methods", mo_note="Your bank or wallet may charge its own fees.", mo_alt="A phone and a green card",
+    mo_btn="Payment methods", mo_note="Your bank or wallet may charge its own fees.", mo_alt="A phone showing a completed deposit, with a card and coins",
+    mo_k="Funding", mo_p="Fund your account the way you already pay, and get your money back just as easily.",
+    chip1=("Deposit received", "+$2,500.00 · just now"), chip2=("Withdrawal approved", "Sent to your bank · today"),
     st4_h="Open an account in 4 steps",
     steps4=[("Register", "Choose an account type and fill in the short application."),
             ("Verify", "Confirm your identity online in a few minutes."),
@@ -213,7 +216,9 @@ T["ar"].update(
     gm=[("العملات", "/markets/forex"), ("المعادن", "/markets/metals"), ("المؤشرات", "/markets/indices"), ("السلع", "/markets/commodities"), ("الأسهم", "/markets/stocks"), ("العملات الرقمية", "/markets/crypto")],
     mo_h="أموالك، بطريقتك",
     mo=[("إيداع فوري", "البطاقات وApple Pay وGoogle Pay تصل خلال ثوانٍ."), ("سحب سريع", "معظم الطلبات تُعالج في نفس يوم العمل."), ("بدون رسوم منا", "لا نفرض أي رسوم على الإيداع أو السحب.")],
-    mo_btn="طرق الدفع", mo_note="قد يفرض بنكك أو محفظتك رسوماً خاصة.", mo_alt="هاتف وبطاقة خضراء",
+    mo_btn="طرق الدفع", mo_note="قد يفرض بنكك أو محفظتك رسوماً خاصة.", mo_alt="هاتف يعرض إيداعاً مكتملاً مع بطاقة وعملات",
+    mo_k="التمويل", mo_p="موّل حسابك بالطريقة التي تدفع بها عادةً، واسترد أموالك بنفس السهولة.",
+    chip1=("تم استلام الإيداع", "+2,500.00$ · الآن"), chip2=("تمت الموافقة على السحب", "أُرسل إلى بنكك · اليوم"),
     st4_h="افتح حسابك في 4 خطوات",
     steps4=[("سجّل", "اختر نوع الحساب واملأ الطلب القصير."),
             ("تحقق", "أكّد هويتك عبر الإنترنت في دقائق."),
@@ -237,7 +242,7 @@ def big(v):
     return f'{v[:-3]}<b>{v[-3:-1]}</b><sup>{v[-1]}</sup>'
 
 
-def render(lang):
+def render_v4(lang):
     t, L = T[lang], (lambda p: p if p.startswith("#") else B.localize(p, lang))
     old = render_v3(lang)
     hero, rest = old.split('<section class="band" id="markets">', 1)
@@ -248,17 +253,21 @@ def render(lang):
     btns = (f'<div class="btns3"><a class="btn btn-g" href="{L("/register")}">{t["start"]}</a>'
             f'<a class="btn btn-o" href="{L("/demo")}">{t["demo"]}</a></div>')
 
+    names = {r[0]: (r[2] if lang == "ar" else r[1]) for k in DATA for r in DATA[k]}
     cards = ""
     for sym, d, sp in QUOTES:
         unit = .01 if d == 2 else 1e-4
         bid, ask = f"{price[sym]:.{d}f}", f"{price[sym] + sp * unit:.{d}f}"
+        mid = f"{price[sym] + sp * unit / 2:.{d}f}"
         cards += (f'<div class="qc4" data-q="{sym}" data-d="{d}" data-p="{price[sym]}" data-sp="{sp * unit}">'
-                  f'<div class="qc4-h"><b>{sym}</b><span class="up" data-k="ch">+0.00%</span></div>'
-                  f'<div class="qc4-p"><div><small>{t["q_bid"]}</small><div class="px" data-k="bid">{big(bid)}</div></div>'
-                  f'<div><small>{t["q_ask"]}</small><div class="px" data-k="ask">{big(ask)}</div></div></div>'
-                  f'<div class="qc4-s"><small>{t["q_sp"]}</small><b>{sp}</b></div>'
-                  f'<div class="qc4-b"><a class="sell" href="{L("/register")}">{t["sell"]}</a><a class="buy" href="{L("/register")}">{t["buy"]}</a></div></div>')
-    raw = (f'<section class="band4 dark-island q4" id="raw"><div class="wrap q4-in"><div class="qc4-grid" data-q4>{cards}</div>'
+                  f'<div class="qc4-h"><i class="qc4-ic" aria-hidden="true">{sym[:2].title()}</i><div class="qc4-n"><b>{sym}</b><small>{names[sym]}</small></div>'
+                  f'<span class="chg up" data-k="ch">+0.00%</span></div>'
+                  f'<div class="qc4-mid" data-k="mid">{mid[:-2]}<span>{mid[-2:]}</span></div>'
+                  '<svg class="qc4-sp" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true"><path class="a"/><path class="l"/></svg>'
+                  f'<div class="qc4-t"><a class="sell" href="{L("/register")}"><small>{t["sell"]}</small><span class="px" data-k="bid">{bid}</span></a>'
+                  f'<span class="qc4-spr"><small>{t["q_sp"]}</small><b>{sp}</b></span>'
+                  f'<a class="buy" href="{L("/register")}"><small>{t["buy"]}</small><span class="px" data-k="ask">{ask}</span></a></div></div>')
+    raw = (f'<section class="band4 q4" id="raw"><div class="wrap q4-in"><div class="qc4-grid" data-q4>{cards}</div>'
            f'<div><div class="k3">{t["q_k"]}</div><h2>{t["q_h"]}</h2><p class="lead3">{t["q_p"]}</p>{btns}'
            f'<div class="note3">{t["mk_note"]}</div></div></div></section>')
 
@@ -279,15 +288,252 @@ def render(lang):
     markets = markets.replace('<section class="band" id="markets">', '<section class="band4 alt4" id="markets">', 1)
     markets = markets.replace(f'<div class="k3">{t["mk_k"]}</div><h2>{t["mk_h"]}</h2>',
                               f'<div class="k3">{t["mk_k"]}</div><h2>{t["gm_h"]}</h2><p class="lead3">{t["gm_p"]}</p>', 1)
-    mo = "".join(f'<div class="mo4"><h3>{h}</h3><p>{p}</p></div>' for h, p in t["mo"])
-    pays = "".join(f'<span class="pay4"><img src="/assets/img/payments/{n}.svg" alt="{n}" loading="lazy"></span>' for n in PAY)
-    money = (f'<section class="band4" id="funding"><div class="wrap split4-in"><div><h2>{t["mo_h"]}</h2><div class="mos4">{mo}</div>'
-             f'<div class="pays4">{pays}</div><a class="btn btn-g" href="{L("/funding/deposits")}">{t["mo_btn"]}</a><div class="note3">{t["mo_note"]}</div></div>'
-             f'<div class="pic4">{img("video-deposit", t["mo_alt"])}</div></div></section>')
+    mo_ico = [ICO["fast"], '<circle cx="17" cy="17" r="12"/><path d="M17 10v7l5 3"/>', '<circle cx="17" cy="17" r="12"/><path d="M12 22l10-10"/><circle cx="12.5" cy="12.5" r="1.6"/><circle cx="21.5" cy="21.5" r="1.6"/>']
+    mo = "".join(f'<div class="mo4"><i><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">{ic}</svg></i>'
+                 f'<div><h3>{h}</h3><p>{p}</p></div></div>' for ic, (h, p) in zip(mo_ico, t["mo"]))
+    one = "".join(f'<span class="pay4"><img src="/assets/img/payments/{n}.svg" alt="{n}" loading="lazy"></span>' for n in PAY)
+    rep = "".join(f'<span class="pay4" aria-hidden="true"><img src="/assets/img/payments/{n}.svg" alt="" loading="lazy"></span>' for n in PAY)
+    pays = f'<div class="pays4"><div class="pays4-t">{one}{rep}</div></div>'
+    ok = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.4l3.2 3.2L15 6.8" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>'
+    chips = (f'<div class="chip4 c1"><i>{ok}</i><div><b>{t["chip1"][0]}</b><small>{t["chip1"][1]}</small></div></div>'
+             f'<div class="chip4 c2"><i>{ok}</i><div><b>{t["chip2"][0]}</b><small>{t["chip2"][1]}</small></div></div>')
+    money = (f'<section class="band4 money4" id="funding"><div class="wrap split4-in"><div><div class="k3">{t["mo_k"]}</div><h2>{t["mo_h"]}</h2>'
+             f'<p class="lead3">{t["mo_p"]}</p><div class="mos4">{mo}</div>'
+             f'<a class="btn btn-g" href="{L("/funding/deposits")}">{t["mo_btn"]}</a><div class="note3">{t["mo_note"]}</div></div>'
+             f'<div class="pic4 money4-pic"><img class="img-d" src="{B.img_url("money-dark")}" alt="{t["mo_alt"]}" loading="lazy" decoding="async">'
+             f'<img class="img-l" src="{B.img_url("money-light")}" alt="" loading="lazy" decoding="async">{chips}</div></div>'
+             f'<div class="wrap">{pays}</div></section>')
     accounts = accounts.replace('<section class="band" id="accounts" style="padding-top:0">', '<section class="band4 alt4" id="accounts">', 1)
     steps = "".join(f'<div class="st4"><div class="n">{i + 1}</div><h3>{h}</h3><p>{p}</p></div>' for i, (h, p) in enumerate(t["steps4"]))
     start = (f'<section class="band4" id="start"><div class="wrap"><h2 class="c4">{t["st4_h"]}</h2><div class="steps4">{steps}</div>'
              f'<div class="c4"><a class="btn btn-g btn-lg" href="{L("/register")}">{t["open"]}</a><div class="note3">{t["risk"]}</div></div></div></section>')
-    close = (f'<section class="close4 dark-island" style="--bg:url({B.img_url("band-close")})"><div class="wrap c4"><h2>{t["cl4_h"]}</h2><p class="lead3">{t["cl4_p"]}</p>'
+    close = (f'<section class="close4" style="--bg:url({B.img_url("band-close")})"><div class="wrap c4"><h2>{t["cl4_h"]}</h2><p class="lead3">{t["cl4_p"]}</p>'
              f'<div class="btns3"><a class="btn btn-g btn-lg" href="{L("/register")}">{t["get"]}</a><a class="btn btn-o btn-lg" href="{L("/demo")}">{t["demo"]}</a></div></div></section>')
     return hero + raw + spreads + execution + platforms + markets + money + accounts + start + close
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Landing page v5: the section order and UX of ar.forex.com (markets, why us, welcome offer, next-gen pricing,
+# platforms, TradingView, content by experience, articles, trust), written for TharwaFX with its own figures.
+T["en"].update(
+    hero0=("Every market, every hour that matters", "Trade forex, gold, indices, shares and crypto from one account, in Arabic or English.", "Start Trading", "/register", "Your capital is at risk."),
+    m6_k="Markets", m6_h="More markets, one account", m6_p="CFDs on 2,000+ instruments, with the same login, balance and support.",
+    m6=[("Forex", "Raw pricing on 60+ pairs", "Tight spreads on majors, minors and exotics such as EUR/USD and USD/AED, with a low, clear commission.", "/markets/forex", "market-forex", ["EUR/USD", "GBP/USD", "USD/JPY", "USD/AED"]),
+        ("Metals", "Spot gold and silver", "Gold and silver on raw spreads from 0.0.", "/markets/metals", "market-metals", ["XAU/USD", "XAG/USD"]),
+        ("Shares", "Global shares", "Leading US companies, long or short.", "/markets/stocks", "market-stocks", ["NVDA", "TSLA", "AAPL"]),
+        ("Indices", "Key indices", "The world's benchmark indices in one place.", "/markets/indices", "market-indices", ["NAS100", "US30", "GER40"]),
+        ("Commodities", "Energy", "From crude oil to natural gas.", "/markets/commodities", "market-commodities", ["USOIL", "UKOIL", "NATGAS"])],
+    m6_all="All markets", explore="Explore",
+    w5_k="Why TharwaFX", w5_h="Built around the trader", w5_p="Tight pricing, fast execution and a team that speaks your language, around the clock.",
+    w5=[("MetaTrader 5", "Trade 2,000+ instruments on MT5 with one-click trading, expert advisors and depth of market.", "/platforms/mt5", "Discover MT5"),
+        ("Competitive pricing", "Pick Standard with no commission, or Raw Spread from 0.0 pips with $3.50 per lot per side.", "/trading/spreads", "See our pricing"),
+        ("Arabic support 24/7", "Real people on chat, phone and WhatsApp, in Arabic and English.", "/contact", "Contact us"),
+        ("Made for the region", "Local AED bank transfers and swap-free Islamic accounts on every account type.", "/accounts/islamic", "Islamic accounts")],
+    w7_pips="pips from", w7_lot="+ $3.50 per lot per side on Raw Spread", w7_live="Live",
+    w7_q=("هل أقدر أودع بالدرهم؟", "Can I fund in AED?"), w7_a="Yes, by local bank transfer.", w7_chips=["AED", "Swap-free", "Local bank transfer", "Every account type"],
+    of_k="Welcome offer", of_h="Double your first deposit", of_p="Open an account, fund it and trade to get a 100% bonus on your first deposit, plus 50% extra every time you top up*.",
+    of_big="100%", of_sub="on your first deposit", of_plus="+50% on every top-up",
+    of_steps=[("Apply", "Upload your documents and complete the short application."),
+              ("Fund", "Choose from fast, secure payment methods."),
+              ("Get your bonus", "Opt in from your client area and start trading.")],
+    of_btn="Claim your bonus", of_note="*Terms and conditions apply.",
+    pr_k="Next-generation pricing", pr_h="Raw spreads from 0.0",
+    pr_p="Spreads from 0.0 pips on major pairs with a $3.50 commission per lot per side, so you see every cost before you trade.",
+    pr_from="Spreads from", pr_btn="Open a Raw Spread account", pr_more="How raw pricing works",
+    pr_note="Spreads are variable and may be wider than shown in fast markets.",
+    pl5_k="Platforms", pl5_h="Trade without compromise", pl5_p="Flexibility, speed and the tools you need, on every screen.",
+    pl5=[("TharwaFX app", "Quick trade, TradingView charts, price alerts and instant deposits, on iPhone and Android.", "/platforms/app", "phone-mock",
+          "iPhone and Android", ["One-tap trades with stop loss and take profit", "TradingView charts and price alerts", "Deposit and withdraw inside the app"], "Get the app"),
+         ("WebTrader", "TradingView charts and indicators, one-click trading and your whole account, in any browser.", "/platforms/webtrader", "band-platforms",
+          "Any browser", ["Nothing to download or install", "TradingView charts with 100+ indicators", "Funding, history and support in one place"], "Open WebTrader"),
+         ("MetaTrader 5", "Advanced charts, expert advisors and depth of market, with VPS hosting close to our servers.", "/platforms/mt5", "platform-showcase",
+          "Windows, Mac and mobile", ["Expert advisors and algorithmic trading", "Depth of market and 21 timeframes", "VPS hosting close to our servers"], "Download MT5")],
+    learn="Learn more",
+    pl5_btn="Choose your platform",
+    tv_k="TradingView", tv_h="See the market through TradingView",
+    tv_p="Connect your TharwaFX account to TradingView and trade straight from the chart, with its drawing tools, alerts and community ideas.",
+    tv_btn="Explore TradingView",
+    ps_k="Made for you", ps_h="Content for your level", ps_me="I am",
+    ps=[("New to trading", [("What is forex?", "/academy/forex-basics/3"), ("Courses for beginners", "/academy"), ("Trading glossary", "/tools/glossary"), ("Practise on a free demo", "/demo")]),
+        ("An experienced trader", [("Spreads and commissions", "/trading/spreads"), ("Leverage and margin", "/trading/leverage"), ("Pip, margin and swap calculators", "/tools/calculators"), ("Economic calendar", "/tools/calendar")])],
+    ar5_k="Stay ahead", ar5_h="Latest insights", ar5_p="Markets always move. Read the latest analysis from the Tharwa team.",
+    ar5=[("Market analysis", "What a stronger dollar means for gold this week", "blog-gold-dollar"),
+         ("Forex", "Five sessions, one calendar: planning your trading week", "market-forex"),
+         ("Education", "Why position size matters more than entry", "market-indices")],
+    ar5_btn="News and analysis", read="Read",
+    tr_k="Trust", tr_h="A trading partner you can trust",
+    tr=[("Segregated client money", "Client funds are held apart from company funds at tier-1 banks."),
+        ("Quality execution", "Orders filled in about 30 ms through Equinix LD4 and DX1."),
+        ("Transparent pricing", "Every spread, commission and swap is published. Nothing hidden."),
+        ("Check our licence", "See our regulatory details and verify them on the public register.")],
+    tr_btn="Regulation")
+T["ar"].update(
+    hero0=("كل الأسواق، في كل ساعة تهمّك", "تداول العملات والذهب والمؤشرات والأسهم والعملات الرقمية من حساب واحد، بالعربية أو الإنجليزية.", "ابدأ التداول", "/register", "رأس مالك معرض للخطر."),
+    m6_k="الأسواق", m6_h="أسواق أكثر، بحساب واحد", m6_p="عقود فروقات على أكثر من 2,000 أداة، بنفس الدخول والرصيد والدعم.",
+    m6=[("العملات", "تسعير خام على أكثر من 60 زوجاً", "سبريد ضيق على الأزواج الرئيسية والثانوية والنادرة مثل EUR/USD وUSD/AED، مع عمولة منخفضة وواضحة.", "/markets/forex", "market-forex", ["EUR/USD", "GBP/USD", "USD/JPY", "USD/AED"]),
+        ("المعادن", "الذهب والفضة الفورية", "الذهب والفضة بسبريد خام يبدأ من 0.0.", "/markets/metals", "market-metals", ["XAU/USD", "XAG/USD"]),
+        ("الأسهم", "أسهم عالمية", "كبرى الشركات الأمريكية، شراءً أو بيعاً.", "/markets/stocks", "market-stocks", ["NVDA", "TSLA", "AAPL"]),
+        ("المؤشرات", "أبرز المؤشرات", "المؤشرات المرجعية العالمية في مكان واحد.", "/markets/indices", "market-indices", ["NAS100", "US30", "GER40"]),
+        ("السلع", "الطاقة", "من النفط الخام إلى الغاز الطبيعي.", "/markets/commodities", "market-commodities", ["USOIL", "UKOIL", "NATGAS"])],
+    m6_all="كل الأسواق", explore="استكشف",
+    w5_k="لماذا ثروة", w5_h="صُممت حول المتداول", w5_p="تسعير تنافسي وتنفيذ سريع وفريق يتحدث لغتك على مدار الساعة.",
+    w5=[("ميتاتريدر 5", "تداول أكثر من 2,000 أداة على MT5 بنقرة واحدة، مع المستشارين الخبراء وعمق السوق.", "/platforms/mt5", "اكتشف MT5"),
+        ("أسعار تنافسية", "اختر الحساب القياسي بدون عمولة، أو الحساب الخام من 0.0 نقطة مع 3.50$ لكل لوت لكل جهة.", "/trading/spreads", "اطّلع على أسعارنا"),
+        ("دعم عربي على مدار الساعة", "فريق حقيقي عبر الدردشة والهاتف وواتساب، بالعربية والإنجليزية.", "/contact", "تواصل معنا"),
+        ("مصممة للمنطقة", "تحويلات بنكية محلية بالدرهم وحسابات إسلامية بدون فوائد على جميع أنواع الحسابات.", "/accounts/islamic", "الحسابات الإسلامية")],
+    w7_pips="نقطة من", w7_lot="+ 3.50$ لكل لوت لكل جهة على الحساب الخام", w7_live="مباشر",
+    w7_q=("Can I fund in AED?", "هل أقدر أودع بالدرهم؟"), w7_a="أكيد، عبر تحويل بنكي محلي.", w7_chips=["درهم", "بدون فوائد", "تحويل بنكي محلي", "كل أنواع الحسابات"],
+    of_k="عرض الترحيب", of_h="ضاعف إيداعك الأول", of_p="افتح حساباً وموّله وتداول لتحصل على مكافأة 100% على إيداعك الأول، و50% إضافية في كل مرة تشحن فيها حسابك*.",
+    of_big="100%", of_sub="على إيداعك الأول", of_plus="+50% على كل شحن",
+    of_steps=[("قدّم طلبك", "ارفع مستنداتك وأكمل الطلب القصير."),
+              ("موّل حسابك", "اختر من بين طرق دفع سريعة وآمنة."),
+              ("احصل على مكافأتك", "فعّلها من منطقة العملاء وابدأ التداول.")],
+    of_btn="احصل على مكافأتك", of_note="*تطبق الشروط والأحكام.",
+    pr_k="تسعير من الجيل التالي", pr_h="سبريد خام يبدأ من 0.0",
+    pr_p="سبريد يبدأ من 0.0 نقطة على الأزواج الرئيسية مع عمولة 3.50$ لكل لوت لكل جهة، لترى كل تكلفة قبل أن تتداول.",
+    pr_from="سبريد يبدأ من", pr_btn="افتح حساباً خاماً", pr_more="كيف يعمل التسعير الخام",
+    pr_note="السبريد متغير وقد يكون أوسع مما هو معروض في الأسواق السريعة.",
+    pl5_k="المنصات", pl5_h="تداول بلا تنازلات", pl5_p="مرونة وسرعة والأدوات التي تحتاجها، على كل شاشة.",
+    pl5=[("تطبيق ثروة", "تداول سريع ورسوم TradingView وتنبيهات الأسعار وإيداع فوري، على آيفون وأندرويد.", "/platforms/app", "phone-mock-ar",
+          "آيفون وأندرويد", ["صفقات بلمسة واحدة مع وقف الخسارة وجني الأرباح", "رسوم TradingView وتنبيهات الأسعار", "الإيداع والسحب من داخل التطبيق"], "حمّل التطبيق"),
+         ("منصة الويب", "رسوم ومؤشرات TradingView وتداول بنقرة واحدة وحسابك كاملاً، من أي متصفح.", "/platforms/webtrader", "band-platforms",
+          "أي متصفح", ["لا شيء لتحميله أو تثبيته", "رسوم TradingView مع أكثر من 100 مؤشر", "التمويل والسجل والدعم في مكان واحد"], "افتح منصة الويب"),
+         ("ميتاتريدر 5", "رسوم متقدمة ومستشارون خبراء وعمق السوق، مع استضافة VPS قرب خوادمنا.", "/platforms/mt5", "platform-showcase",
+          "ويندوز وماك والجوال", ["المستشارون الخبراء والتداول الآلي", "عمق السوق و21 إطاراً زمنياً", "استضافة VPS قرب خوادمنا"], "حمّل MT5")],
+    learn="اعرف المزيد",
+    pl5_btn="اختر منصتك",
+    tv_k="TradingView", tv_h="شاهد السوق عبر TradingView",
+    tv_p="اربط حسابك في ثروة بمنصة TradingView وتداول مباشرة من الرسم البياني، مع أدوات الرسم والتنبيهات وأفكار المجتمع.",
+    tv_btn="استكشف TradingView",
+    ps_k="مخصص لك", ps_h="محتوى يناسب مستواك", ps_me="أنا",
+    ps=[("جديد في التداول", [("ما هو الفوركس؟", "/academy/forex-basics/3"), ("دورات للمبتدئين", "/academy"), ("قاموس التداول", "/tools/glossary"), ("تدرّب على حساب تجريبي مجاني", "/demo")]),
+        ("متداول متمرس", [("السبريد والعمولات", "/trading/spreads"), ("الرافعة المالية والهامش", "/trading/leverage"), ("حاسبات النقطة والهامش والتبييت", "/tools/calculators"), ("المفكرة الاقتصادية", "/tools/calendar")])],
+    ar5_k="ابقَ في المقدمة", ar5_h="أحدث التحليلات", ar5_p="الأسواق تتحرك دائماً. اقرأ أحدث تحليلات فريق ثروة.",
+    ar5=[("تحليل السوق", "ماذا يعني الدولار القوي للذهب هذا الأسبوع", "blog-gold-dollar"),
+         ("الفوركس", "خمس جلسات وتقويم واحد: خطط لأسبوع تداولك", "market-forex"),
+         ("تعليم", "لماذا حجم الصفقة أهم من نقطة الدخول", "market-indices")],
+    ar5_btn="الأخبار والتحليلات", read="اقرأ",
+    tr_k="الثقة", tr_h="شريك تداول يمكنك الوثوق به",
+    tr=[("أموال العملاء منفصلة", "أموال العملاء محفوظة بشكل منفصل عن أموال الشركة لدى بنوك من الدرجة الأولى."),
+        ("تنفيذ عالي الجودة", "تنفيذ الأوامر خلال نحو 30 جزءاً من الثانية عبر Equinix LD4 وDX1."),
+        ("تسعير شفاف", "كل سبريد وعمولة وفائدة تبييت منشورة. لا شيء مخفي."),
+        ("تحقق من ترخيصنا", "اطّلع على تفاصيلنا التنظيمية وتحقق منها في السجل العام.")],
+    tr_btn="التنظيم")
+
+ICO5 = {
+    "mt5": '<rect x="4" y="6" width="26" height="18" rx="2"/><path d="M9 19l5-5 4 3 7-7"/><path d="M12 29h10"/>',
+    "price": '<circle cx="17" cy="17" r="12"/><path d="M21 12.5c-1-1.2-2.4-1.8-4-1.8-2.2 0-3.8 1.1-3.8 2.8 0 4 8 2.1 8 6 0 1.8-1.7 3-4 3-1.8 0-3.3-.7-4.3-2M17 8v3M17 23v3"/>',
+    "chat": ICO["chat"],
+    "region": '<circle cx="17" cy="17" r="12"/><path d="M5 17h24M17 5c3.5 3.4 5 7.4 5 12s-1.5 8.6-5 12c-3.5-3.4-5-7.4-5-12s1.5-8.6 5-12z"/>',
+    "safe": ICO["safe"], "fast": ICO["fast"], "spread": ICO["spread"],
+    "check": '<rect x="6" y="4" width="22" height="26" rx="2"/><path d="M11 17l4 4 8-8"/>',
+}
+
+
+def ic5(name):
+    return f'<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICO5[name]}</svg>'
+
+
+def render(lang):
+    t, L = T[lang], (lambda p: p if p.startswith("#") else B.localize(p, lang))
+    ar = lang == "ar"
+    arrow = "←" if ar else "→"
+    v4 = render_v4(lang)
+    cut = lambda html, start, end=None: html[html.index(start):(html.index(end, html.index(start)) if end else None)]
+    hero = v4[:v4.index('<section class="band4 q4"')]
+    h, p, cta, href, tc = t["hero0"]
+    first = (f'<div class="h3-slide"><h1>{h}</h1><p>{p}</p><a class="btn btn-g btn-lg" href="{L(href)}">{cta}</a><div class="tc">{tc}</div></div>')
+    hero = hero.replace('<div class="h3-slide"><h1>', '<div class="h3-slide" aria-hidden="true" inert><h2 class="h3-h">', 1)
+    hero = re.sub(r'(<div class="h3-slide" aria-hidden="true" inert><h2 class="h3-h">[^<]*)</h1>', r'\g<1></h2>', hero, 1)
+    hero = hero.replace('data-h3-slides>', 'data-h3-slides>' + first, 1)
+    dots = hero[hero.index('data-h3-dots>') + len('data-h3-dots>'):hero.index('</div>', hero.index('data-h3-dots>'))]
+    n = dots.count("<button")
+    new_dots = "".join(f'<button type="button" aria-label="{t["slide"]} {i + 1}"{" aria-current=\"true\"" if i == 0 else ""}></button>' for i in range(n + 1))
+    hero = hero.replace(dots, new_dots, 1)
+
+    q4 = cut(v4, '<section class="band4 q4"', '<section class="band4">')
+    money = cut(v4, '<section class="band4 money4"', '<section class="band4 alt4" id="accounts">')
+    accounts = cut(v4, '<section class="band4 alt4" id="accounts">', '<section class="band4" id="start">')
+    close = cut(v4, '<section class="close4"')
+
+    def img(name, alt="", cls=""):
+        return f'<img{f" class={chr(34)}{cls}{chr(34)}" if cls else ""} src="{B.img_url(name)}" alt="{alt}" loading="lazy" decoding="async">'
+
+    # markets: a bento of five, forex large
+    def chips(sy):
+        return "".join(f'<em dir="ltr">{x}</em>' for x in sy)
+    cards = "".join(f'<a class="m7 m7-{i}" href="{L(u)}"><span class="m7-pic">{img(im)}</span><span class="m7-b"><small>{c}</small><b>{a}</b>'
+                    f'<span class="m7-d">{b}</span><span class="m7-sy">{chips(sy)}</span></span><i class="m7-go" aria-hidden="true">{arrow}</i></a>'
+                    for i, (c, a, b, u, im, sy) in enumerate(t["m6"]))
+    markets = (f'<section class="band4" id="markets"><div class="wrap"><div class="hd7"><div><div class="k3">{t["m6_k"]}</div><h2>{t["m6_h"]}</h2>'
+               f'<p class="lead3">{t["m6_p"]}</p></div><a class="btn btn-o" href="{L("/markets")}">{t["m6_all"]}</a></div><div class="m7s">{cards}</div></div></section>')
+    # why: four cards, each with a small product visual
+    spark = ('<svg class="w7-sp" viewBox="0 0 200 48" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="M0 40 L18 36 L34 38 L52 28 L70 31 L88 22 L106 25 L124 15 L142 19 L160 10 L178 13 L200 4 V48 H0Z"/>'
+             '<path class="l" d="M0 40 L18 36 L34 38 L52 28 L70 31 L88 22 L106 25 L124 15 L142 19 L160 10 L178 13 L200 4"/></svg>')
+    vis = [
+        (f'<div class="w7-tk"><div class="w7-tk-h"><b dir="ltr">EUR/USD</b><span class="w7-live">{t["w7_live"]}</span></div>{spark}'
+         f'<div class="w7-tk-b"><span class="s"><small>{t["sell"]}</small><b dir="ltr">1.08<em>41</em>2</b></span><span class="b"><small>{t["buy"]}</small><b dir="ltr">1.08<em>41</em>9</b></span></div></div>'),
+        f'<div class="w7-pr"><small>{t["w7_pips"]}</small><b dir="ltr">0.0</b><span>{t["w7_lot"]}</span></div>',
+        (f'<div class="w7-chat"><p class="q" dir="auto">{t["w7_q"][0]}</p><p class="q" dir="auto">{t["w7_q"][1]}</p>'
+         f'<p class="a" dir="auto"><i>{B.ICON}</i>{t["w7_a"]}</p></div>'),
+        '<div class="w7-ch">' + "".join(f'<span>{x}</span>' for x in t["w7_chips"]) + '</div>',
+    ]
+    keys = ["mt5", "price", "chat", "region"]
+    why = "".join(f'<div class="w7 w7-{i}"><div class="w7-t"><i>{ic5(k)}</i><h3>{a}</h3><p>{b}</p><a class="lk5" href="{L(u)}">{c} <span aria-hidden="true">{arrow}</span></a></div>'
+                  f'<div class="w7-v">{v}</div></div>'
+                  for i, (k, (a, b, u, c), v) in enumerate(zip(keys, t["w5"], vis)))
+    why = (f'<section class="band4 alt4" id="why"><div class="wrap"><div class="hd7"><div><div class="k3">{t["w5_k"]}</div><h2>{t["w5_h"]}</h2>'
+           f'<p class="lead3">{t["w5_p"]}</p></div><a class="btn btn-g" href="{L("/register")}">{t["start"]}</a></div><div class="w7s">{why}</div></div></section>')
+    # offer
+    steps = "".join(f'<li><b>{i + 1}</b><div><h3>{a}</h3><p>{b}</p></div></li>' for i, (a, b) in enumerate(t["of_steps"]))
+    offer = (f'<section class="band4" id="offer"><div class="wrap of5"><div class="of5-card"><small>{t["of_k"]}</small><div class="of5-big">{t["of_big"]}</div>'
+             f'<div class="of5-sub">{t["of_sub"]}</div><div class="of5-plus">{t["of_plus"]}</div></div>'
+             f'<div><div class="k3">{t["of_k"]}</div><h2>{t["of_h"]}</h2><p class="lead3">{t["of_p"]}</p><ol class="of5-steps">{steps}</ol>'
+             f'<a class="btn btn-g" href="{L("/register")}">{t["of_btn"]}</a><div class="note3">{t["of_note"]}</div></div></div></section>')
+    # pricing: the quote cards beside a big 0.0
+    start_g = q4.index('<div class="qc4-grid"')
+    end_g = q4.index('<div><div class="k3">', start_g)
+    grid = q4[start_g:end_g]
+    pricing = (f'<section class="band4 q4" id="raw"><div class="wrap q4-in"><div>{grid}</div>'
+               f'<div><div class="k3">{t["pr_k"]}</div><h2>{t["pr_h"]}</h2><p class="lead3">{t["pr_p"]}</p>'
+               f'<div class="pr5"><small>{t["pr_from"]}</small><b>0.0</b><span>pips</span></div>'
+               f'<div class="btns3"><a class="btn btn-g" href="{L("/accounts/raw-spread")}">{t["pr_btn"]}</a><a class="btn btn-o" href="{L("/trading/spreads")}">{t["pr_more"]}</a></div>'
+               f'<div class="note3">{t["pr_note"]}</div></div></div></section>')
+    # platforms tabs: one stage per platform, copy and features beside a picture
+    tick = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7"/></svg>'
+    tabs = "".join(f'<button type="button" role="tab" id="pl5-t{i}" aria-controls="pl5-p{i}" aria-selected="{"true" if i == 0 else "false"}">{p[0]}</button>'
+                   for i, p in enumerate(t["pl5"]))
+    panes = "".join(f'<div class="pl5-p pl7" role="tabpanel" id="pl5-p{i}" aria-labelledby="pl5-t{i}"{"" if i == 0 else " hidden"}>'
+                    f'<div class="pl7-c"><span class="pl7-tag">{tag}</span><h3>{a}</h3><p>{b}</p>'
+                    f'<ul class="pl7-f">{"".join(f"<li><i>{tick}</i>{x}</li>" for x in feats)}</ul>'
+                    f'<div class="pl7-a"><a class="btn btn-g" href="{L(u)}">{cta}</a><a class="lk5" href="{L(u)}">{t["learn"]} <span aria-hidden="true">{arrow}</span></a></div></div>'
+                    f'<div class="pl7-pic pl7-{im.split("-")[0]}">{img(im)}</div></div>'
+                    for i, (a, b, u, im, tag, feats, cta) in enumerate(t["pl5"]))
+    platforms = (f'<section class="band4 alt4" id="platforms"><div class="wrap"><div class="hd5 c4"><div class="k3">{t["pl5_k"]}</div><h2>{t["pl5_h"]}</h2>'
+                 f'<p class="lead3">{t["pl5_p"]}</p></div><div class="pl5" data-tabs5><div class="seg5" role="tablist">{tabs}</div>{panes}</div>'
+                 f'<div class="c4 pl7-all"><a class="lk5" href="{L("/platforms")}">{t["pl5_btn"]} <span aria-hidden="true">{arrow}</span></a></div></div></section>')
+    tv = (f'<section class="band4" id="tradingview"><div class="wrap"><div class="tv5"><div><div class="k3">{t["tv_k"]}</div><h2>{t["tv_h"]}</h2>'
+          f'<p class="lead3">{t["tv_p"]}</p><a class="btn btn-o" href="{L("/platforms/tradingview")}">{t["tv_btn"]}</a></div>'
+          '<svg class="tv5-c" viewBox="0 0 400 180" preserveAspectRatio="none" aria-hidden="true">'
+          + "".join(f'<g class="{"up" if (i * 7) % 3 else "dn"}"><line x1="{14 + i * 19}" x2="{14 + i * 19}" y1="{60 + (i * 37) % 60 - i * 2}" y2="{120 + (i * 23) % 40 - i * 2}"/>'
+                    f'<rect x="{9 + i * 19}" y="{75 + (i * 37) % 50 - i * 2}" width="10" height="{18 + (i * 13) % 26}"/></g>' for i in range(20))
+          + '<path class="ma" d="M0,140 C60,130 110,120 160,104 S260,80 300,70 S370,52 400,44"/></svg></div></div></section>')
+    # content by experience
+    who = "".join(f'<button type="button" role="tab" aria-selected="{"true" if i == 0 else "false"}" data-i="{i}">{a}</button>' for i, (a, _) in enumerate(t["ps"]))
+    lists = "".join(f'<ul class="ps5-l"{"" if i == 0 else " hidden"} data-i="{i}">' + "".join(
+        f'<li><a href="{L(u)}"><span>{x}</span><i aria-hidden="true">{arrow}</i></a></li>' for x, u in items) + '</ul>' for i, (_, items) in enumerate(t["ps"]))
+    personal = (f'<section class="band4 alt4" id="learn"><div class="wrap ps5"><div><div class="k3">{t["ps_k"]}</div><h2>{t["ps_h"]}</h2>'
+                f'<div class="ps5-me"><span>{t["ps_me"]}</span><div class="seg5" role="tablist" data-ps5>{who}</div></div></div><div>{lists}</div></div></section>')
+    # trust
+    tk = ["safe", "fast", "spread", "check"]
+    trust = "".join(f'<div class="t5"><i>{ic5(k)}</i><h3>{a}</h3><p>{b}</p></div>' for k, (a, b) in zip(tk, t["tr"]))
+    trust = (f'<section class="band4" id="trust"><div class="wrap"><div class="hd5 c4"><div class="k3">{t["tr_k"]}</div><h2>{t["tr_h"]}</h2></div>'
+             f'<div class="t5s">{trust}</div><div class="c4"><a class="btn btn-o" href="{L("/regulation")}">{t["tr_btn"]}</a></div></div></section>')
+    # articles
+    arts = "".join(f'<a class="a5" href="{L("/blog/article")}"><span class="a5-pic">{img(im)}</span><small>{k}</small><h3>{h}</h3>'
+                   f'<i>{t["read"]} <span aria-hidden="true">{arrow}</span></i></a>' for k, h, im in t["ar5"])
+    articles = (f'<section class="band4 alt4" id="insights"><div class="wrap"><div class="mk-head"><div><div class="k3">{t["ar5_k"]}</div><h2>{t["ar5_h"]}</h2>'
+                f'<p class="lead3">{t["ar5_p"]}</p></div><a class="btn btn-o" href="{L("/blog")}">{t["ar5_btn"]}</a></div><div class="a5s">{arts}</div></div></section>')
+    money = money.replace('<section class="band4 money4"', '<section class="band4 alt4 money4"', 1)
+    accounts = accounts.replace('<section class="band4 alt4" id="accounts">', '<section class="band4" id="accounts">', 1)
+    return hero + markets + why + offer + pricing + platforms + tv + personal + money + accounts + trust + articles + close

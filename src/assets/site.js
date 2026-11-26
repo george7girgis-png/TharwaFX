@@ -809,7 +809,7 @@ window.TFX_MOTION_RATE = 0.5;
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
         var t0 = performance.now();
         wipe.setAttribute("width", 0);
-        requestAnimationFrame(function grow(now) { var k = Math.min(1, (now - t0) / (1200 / window.TFX_MOTION_RATE)); wipe.setAttribute("width", W * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(grow); });
+        requestAnimationFrame(function grow(now) { var k = Math.max(0, Math.min(1, (now - t0) / (1200 / window.TFX_MOTION_RATE))); wipe.setAttribute("width", W * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(grow); });
       }
     };
     $$("input", sim).forEach(function (i) { i.addEventListener("input", run); });
@@ -1170,24 +1170,60 @@ window.TFX_MOTION_RATE = 0.5;
   fit(); addEventListener('resize', fit);
 })();
 
-/* Home quote cards: sample bid/ask that tick, with the pips large like a dealing screen. */
+/* Home quote cards: sample prices that tick, a live line of the last moves, and the change since the line began.
+   Green for gains, red for losses (brand UI kit). */
 (function () {
   var grid = document.querySelector('[data-q4]'); if (!grid) return;
-  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var cards = [].slice.call(grid.querySelectorAll('.qc4')).map(function (c) {
-    var p = +c.dataset.p; return { el: c, d: +c.dataset.d, sp: +c.dataset.sp, open: p, px: p };
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, N = 30;
+  var cards = [].slice.call(grid.querySelectorAll('.qc4')).map(function (c, i) {
+    var p = +c.dataset.p, hist = [], v = p, seed = 11 + i * 97;
+    for (var k = 0; k < N; k++) { seed = seed * 16807 % 2147483647; v += (seed / 2147483647 - .5) * p * .0005; hist.unshift(v); }
+    hist[hist.length - 1] = p;
+    return { el: c, d: +c.dataset.d, sp: +c.dataset.sp, px: p, hist: hist };
   });
-  function big(v) { return v.slice(0, -3) + '<b>' + v.slice(-3, -1) + '</b><sup>' + v.slice(-1) + '</sup>'; }
-  function tick() {
-    cards.forEach(function (q) {
-      if (Math.random() < .4) return;
-      var d = (Math.random() - .5) * q.open * .0003; q.px += d;
-      var bid = q.el.querySelector('[data-k=bid]'), ask = q.el.querySelector('[data-k=ask]'), ch = q.el.querySelector('[data-k=ch]');
-      bid.innerHTML = big(q.px.toFixed(q.d)); ask.innerHTML = big((q.px + q.sp).toFixed(q.d));
-      var c = +((q.px / q.open - 1) * 100).toFixed(2) || 0;
-      ch.textContent = (c >= 0 ? '+' : '') + c.toFixed(2) + '%'; ch.className = c >= 0 ? 'up' : 'dn';
-      if (!reduce) [bid, ask].forEach(function (x) { x.classList.remove('flash-up', 'flash-dn'); void x.offsetWidth; x.classList.add(d >= 0 ? 'flash-up' : 'flash-dn'); });
-    });
+  function quiet(v) { return v.slice(0, -2) + '<span>' + v.slice(-2) + '</span>'; }
+  function draw(q) {
+    var h = q.hist, lo = Math.min.apply(null, h), hi = Math.max.apply(null, h), r = (hi - lo) || 1;
+    var pts = h.map(function (v, i) { return (i * 120 / (h.length - 1)).toFixed(1) + ',' + (36 - (v - lo) / r * 32).toFixed(1); });
+    q.el.querySelector('.qc4-sp .l').setAttribute('d', 'M' + pts.join(' L'));
+    q.el.querySelector('.qc4-sp .a').setAttribute('d', 'M' + pts.join(' L') + ' L120,40 L0,40Z');
+    var c = +((h[h.length - 1] / h[0] - 1) * 100).toFixed(2) || 0, up = c >= 0;
+    var ch = q.el.querySelector('[data-k=ch]');
+    ch.textContent = (up ? '+' : '') + c.toFixed(2) + '%'; ch.className = 'chg ' + (up ? 'up' : 'dn');
+    q.el.classList.toggle('is-dn', !up);
+    q.el.querySelector('[data-k=bid]').textContent = q.px.toFixed(q.d);
+    q.el.querySelector('[data-k=ask]').textContent = (q.px + q.sp).toFixed(q.d);
+    q.el.querySelector('[data-k=mid]').innerHTML = quiet((q.px + q.sp / 2).toFixed(q.d));
   }
-  setInterval(tick, 1600);
+  cards.forEach(draw);
+  setInterval(function () {
+    cards.forEach(function (q) {
+      if (Math.random() < .35) return;
+      var d = (Math.random() - .5) * q.px * .0004; q.px += d;
+      q.hist.push(q.px); if (q.hist.length > N) q.hist.shift();
+      draw(q);
+      if (!reduce) q.el.querySelectorAll('.px').forEach(function (x) { x.classList.remove('flash-up'); void x.offsetWidth; x.classList.add('flash-up'); });
+    });
+  }, 1600);
+})();
+
+/* Landing: platform tabs and the content-by-experience switch. */
+(function () {
+  document.querySelectorAll('[data-tabs5]').forEach(function (box) {
+    var tabs = [].slice.call(box.querySelectorAll('[role=tab]'));
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        tabs.forEach(function (x) {
+          var on = x === t; x.setAttribute('aria-selected', on ? 'true' : 'false');
+          var p = document.getElementById(x.getAttribute('aria-controls')); if (p) p.hidden = !on;
+        });
+      });
+    });
+  });
+  var ps = document.querySelector('[data-ps5]'); if (!ps) return;
+  ps.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    [].forEach.call(ps.children, function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+    document.querySelectorAll('.ps5-l').forEach(function (l) { l.hidden = l.dataset.i !== b.dataset.i; });
+  });
 })();

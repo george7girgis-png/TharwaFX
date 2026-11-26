@@ -117,6 +117,14 @@ def brand_svg(name):
 LOCKUP, LINE, ICON, TILE = brand_svg("logo.svg"), brand_svg("logo-line.svg"), brand_svg("icon.svg"), brand_svg("logo-tile.svg")
 
 
+def hero_mark():
+    """The page-hero art: the 3D TharwaFX icon cut from the home hero render (hero-3d.webp, with a -light twin)."""
+    return '<span class="hero-3d" aria-hidden="true"><img src="/assets/img/hero-3d.webp" alt="" width="380" height="420" decoding="async"></span>'
+
+
+HERO_MARK = hero_mark()
+
+
 def logo(height=40, kind="full"):
     """The TharwaFX lockup (icon, TharwaFX and ثروة للتداول); kind="tile" is the icon in its green-framed tile beside
     TharwaFX (the header logo), kind="line" the bare icon and TharwaFX on one line."""
@@ -178,8 +186,30 @@ def themeable():
                 path = os.path.join(here, f)
                 text = open(path, encoding="utf-8").read()
                 new = re.sub(r'style="([^"]*)"', lambda m: 'style="' + tokenise(m.group(1)) + '"', text)
+                new = light_twins(new)
                 if new != text:
                     open(path, "w", encoding="utf-8").write(new)
+
+
+def light_twins(text):
+    """An image with a light-theme twin (name-light.webp) gets it beside it; the theme shows one (assets/site.css .img-d/.img-l).
+    Background images set as --bg in a style attribute get --bg-l."""
+    def has(n):
+        return os.path.exists(os.path.join(SRC, "assets", "img", f"{n}-light.webp"))
+
+    def img(m):
+        tag, name = m.group(0), m.group(2)
+        if not has(name) or "img-d" in tag or "img-l" in tag:
+            return tag
+        dark = re.sub(r'class="([^"]*)"', lambda c: f'class="{c.group(1)} img-d"', tag, 1) if 'class="' in tag else tag.replace("<img ", '<img class="img-d" ', 1)
+        light = re.sub(r'alt="[^"]*"', 'alt=""', dark.replace("img-d", "img-l").replace(f"/{name}.webp", f"/{name}-light.webp"))
+        return dark + light
+    text = re.sub(r'<img [^>]*src="/assets/img/(?:([\w-]+/)?)([\w-]+)\.webp"[^>]*>', img, text)
+
+    def bg(m):
+        name = m.group(1)
+        return m.group(0) + (f";--bg-l:url(/assets/img/{name}-light.webp)" if has(name) else "")
+    return re.sub(r'--bg:url\(/assets/img/([\w-]+)\.webp\)', bg, text)
 
 
 # The book's neutrals, moved onto the brand's night scale (TharwaFX_Logo_Brand_UI.pdf): Night base, Panel,
@@ -305,8 +335,21 @@ def over_hero(main, shell):
     if not shell or not re.match(r'\s*<(?:section|div) class="(?:h3-hero|hero|ai-hero)[ "]', main):
         return ""
     dark = re.match(r'\s*<(?:section|div) class="(?:hero has-img|ai-hero)', main)
+    if re.match(r'\s*<(?:section|div) class="ai-hero', main):
+        return ' class="over-hero over-dark stay-dark"'
     return ' class="over-hero over-dark"' if dark else ' class="over-hero"'
 
+
+
+def theme_switch(main, lang):
+    """Pages without the site header get the light/dark switch too: in the client area's top bar, or on the form side of sign-in pages."""
+    btn = f'<button type="button" class="theme-t" data-theme-toggle aria-label="{T[lang]["theme"]}">{THEME_ICO}</button>'
+    if '<a class="bell"' in main:
+        return main.replace('<a class="bell"', btn + '<a class="bell"', 1)
+    m = re.search(r'<(?:form|div) class="r"[^>]*>', main)
+    if m and 'class="auth"' in main:
+        return main[:m.end()] + btn.replace('class="theme-t"', 'class="theme-t auth-theme"', 1) + main[m.end():]
+    return main
 
 def page(lang, path, title, desc, main, sid="", shell=True):
     d = "rtl" if lang == "ar" else "ltr"
@@ -316,6 +359,8 @@ def page(lang, path, title, desc, main, sid="", shell=True):
     if path in AR_PAGES:
         alt = (f'<link rel="alternate" hreflang="en" href="https://tharwafx.com{localize(path, "en")}">'
                f'<link rel="alternate" hreflang="ar" href="https://tharwafx.com{localize(path, "ar")}">')
+    if not shell:
+        main = theme_switch(main, lang)
     og = img_url("home-hero")
     og_tag = f'<meta property="og:image" content="https://tharwafx.com{og}">' if og else ""
     return f'''<!doctype html>
@@ -635,6 +680,8 @@ def transform(main, sid, lang):
     if base == 'P20' and lang == 'en':
         from trading_preview import section
         s = re.sub(r'<section\b.*?</section>', lambda _: section(), s, count=1, flags=re.S)
+    # The book's page-hero art is the old candle mark; show the current TharwaFX icon instead.
+    s = re.sub(r'<svg width="325\.0" height="250" viewBox="0 0 260 200" fill="none">.*?</svg>', lambda _: HERO_MARK, s, flags=re.S)
     # The book's absolute-size SVG illustrations scale on small screens.
     s = re.sub(r'<svg width="(\d+(?:\.\d+)?)" height="(\d+)"( viewBox="[^"]+")', r'<svg class="ill" width="\1" height="\2"\3', s)
     s = re.sub(r'<div class="tbl">(<table>.*?</table>)</div>', r'<div class="tbl"><div class="tscroll">\1</div></div>', s, flags=re.S)
