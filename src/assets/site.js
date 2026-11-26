@@ -1086,3 +1086,78 @@ window.TFX_MOTION_RATE = 0.5;
     pending.clear();
   });
 })();
+
+/* Light and dark themes: the choice is kept per browser (the <head> applies it before paint). */
+(function () {
+  var root = document.documentElement;
+  function label() {
+    var light = root.dataset.site === 'light';
+    document.querySelectorAll('[data-theme-toggle]').forEach(function (b) { b.setAttribute('aria-pressed', light ? 'true' : 'false'); });
+    var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = light ? '#FFFFFF' : '#0A0D12';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-theme-toggle]'); if (!b) return;
+    var next = root.dataset.site === 'light' ? 'dark' : 'light';
+    if (next === 'light') root.dataset.site = 'light'; else delete root.dataset.site;
+    try { localStorage.setItem('tfx-theme', next); } catch (err) {}
+    label();
+  });
+  label();
+})();
+
+/* Home hero: centred headlines that slide every 6 s; the dots pick one. */
+(function () {
+  var box = document.querySelector('[data-h3-slides]'); if (!box) return;
+  var slides = [].slice.call(box.children), dots = [].slice.call(document.querySelectorAll('[data-h3-dots] button'));
+  var cur = 0, timer, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function show(i) {
+    cur = i;
+    slides.forEach(function (s, j) { if (j === i) { s.removeAttribute('aria-hidden'); s.inert = false; } else { s.setAttribute('aria-hidden', 'true'); s.inert = true; } });
+    dots.forEach(function (d, j) { if (j === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+  }
+  function restart() { clearInterval(timer); if (!reduce) timer = setInterval(function () { show((cur + 1) % slides.length); }, 6000); }
+  dots.forEach(function (d, i) { d.addEventListener('click', function () { show(i); restart(); }); });
+  box.addEventListener('mouseenter', function () { clearInterval(timer); });
+  box.addEventListener('mouseleave', restart);
+  restart();
+})();
+
+/* Home live markets: tabs and sample quotes that tick. */
+(function () {
+  var src = document.querySelector('[data-mk-data]'), rows = document.querySelector('[data-mk-rows]'), tabs = document.querySelector('[data-mk-tabs]');
+  if (!src || !rows || !tabs) return;
+  var cfg = JSON.parse(src.textContent), DATA = cfg.data, cat = 'fx', seed = 7, state = {};
+  function rnd() { seed = seed * 16807 % 2147483647; return seed / 2147483647; }
+  Object.keys(DATA).forEach(function (k) { DATA[k].forEach(function (r) { state[r[0]] = { open: r[3], px: r[3] * (1 + (rnd() - .5) * .012) }; }); });
+  var UNIT = { fx: null, metals: .01, indices: 1, comm: .01, crypto: 1 }, SU = {};
+  Object.keys(DATA).forEach(function (k) { DATA[k].forEach(function (r) { SU[r[0]] = UNIT[k] != null ? UNIT[k] : (r[4] === 5 ? 1e-4 : .01); }); });
+  function fmt(v, d) { return v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function draw() {
+    rows.innerHTML = DATA[cat].map(function (r) {
+      var s = state[r[0]], sp = r[5] * SU[r[0]], ch = (s.px / s.open - 1) * 100;
+      return '<tr data-s="' + r[0] + '"><td><div class="sym3"><i>' + r[0].slice(0, 2) + '</i><span>' + r[0] + '<small>' + (cfg.ar ? r[2] : r[1]) + '</small></span></div></td>' +
+        '<td class="num" data-k="bid">' + fmt(s.px, r[4]) + '</td><td class="num" data-k="ask">' + fmt(s.px + sp, r[4]) + '</td>' +
+        '<td class="num hide-sm">' + r[5] + '</td><td class="num ' + (ch >= 0 ? 'up' : 'dn') + '" data-k="ch">' + (ch >= 0 ? '+' : '') + ch.toFixed(2) + '%</td>' +
+        '<td class="hide-sm" style="text-align:end"><a class="btn btn-o trade" href="' + cfg.href + '">' + cfg.trade + '</a></td></tr>';
+    }).join('');
+  }
+  tabs.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; cat = b.dataset.c;
+    [].forEach.call(tabs.children, function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+    draw();
+  });
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function tick() {
+    DATA[cat].forEach(function (r) {
+      if (rnd() < .45) return;
+      var s = state[r[0]], d = (rnd() - .5) * r[3] * .0004; s.px += d;
+      var row = rows.querySelector('[data-s="' + r[0] + '"]'); if (!row) return;
+      var sp = r[5] * SU[r[0]], ch = (s.px / s.open - 1) * 100;
+      var bid = row.querySelector('[data-k=bid]'), ask = row.querySelector('[data-k=ask]'), c = row.querySelector('[data-k=ch]');
+      bid.textContent = fmt(s.px, r[4]); ask.textContent = fmt(s.px + sp, r[4]);
+      c.textContent = (ch >= 0 ? '+' : '') + ch.toFixed(2) + '%'; c.className = 'num ' + (ch >= 0 ? 'up' : 'dn');
+      if (!reduce) [bid, ask].forEach(function (x) { x.classList.remove('flash-up', 'flash-dn'); void x.offsetWidth; x.classList.add(d >= 0 ? 'flash-up' : 'flash-dn'); });
+    });
+  }
+  draw(); setInterval(tick, 1400);
+})();

@@ -146,6 +146,40 @@ def rebrand():
                     open(path, "w", encoding="utf-8").write(new)
 
 
+# Theme tokens: the night surfaces, lines and text colours become variables, so :root[data-site=light] can redefine
+# them (assets/site.css) and any block can pin the dark values back (.dark-island). Runs over the CSS files and inline styles.
+THEME_HEX = {"#0a0d12": "--s0", "#0f1318": "--s1", "#151a21": "--s2", "#1b2129": "--s3", "#222933": "--s4", "#2a323d": "--s5",
+             "#f2f4f6": "--x0", "#ffffff": "--x1", "#fff": "--x1", "#a9b2bd": "--x2", "#7c8794": "--x3"}
+_THEME_RE = re.compile(r"(--[\w-]+\s*:\s*)?(#[0-9a-fA-F]{6}(?![0-9a-fA-F])|#[0-9a-fA-F]{3}(?![0-9a-fA-F])|rgba\(\s*(?:10,\s*13,\s*18|255,\s*255,\s*255)\s*,)")
+
+
+def tokenise(css):
+    def swap(m):
+        if m.group(1):  # a custom property's own definition stays literal
+            return m.group(0)
+        v = m.group(2)
+        if v.startswith("rgba"):
+            return "rgba(var(--s0r)," if "10" in v.split(",")[0] else "rgba(var(--x1r),"
+        name = THEME_HEX.get(v.lower())
+        return f"var({name})" if name else v
+    return _THEME_RE.sub(swap, css)
+
+
+def themeable():
+    for name in ("book.css", "site.css"):
+        path = os.path.join(OUT, "assets", name)
+        css = open(path, encoding="utf-8").read()
+        open(path, "w", encoding="utf-8").write(tokenise(css))
+    for here, _, files in os.walk(OUT):
+        for f in files:
+            if f.endswith(".html"):
+                path = os.path.join(here, f)
+                text = open(path, encoding="utf-8").read()
+                new = re.sub(r'style="([^"]*)"', lambda m: 'style="' + tokenise(m.group(1)) + '"', text)
+                if new != text:
+                    open(path, "w", encoding="utf-8").write(new)
+
+
 # The book's neutrals, moved onto the brand's night scale (TharwaFX_Logo_Brand_UI.pdf): Night base, Panel,
 # Card, Input and Line surfaces, Muted text and Mist for light. Greens and red are already the brand's.
 BRAND_COLOURS = {
@@ -190,7 +224,7 @@ def screens():
 T = {
     "en": dict(risk="<b>Risk warning:</b> CFDs are leveraged products. You can lose more than you deposit. Trade only with money you can afford to lose.",
                traders="Traders", partners="Partners", cal="Economic calendar", contact="Contact", other="العربية",
-               login="Log in", open="Open account", menu="Menu", search="Search", close="Close",
+               login="Log in", open="Open account", theme="Switch light or dark theme", menu="Menu", search="Search", close="Close",
                tagline="Institutional-grade trading, built for the Arab trader.",
                legal="<b style=\"color:#ddd\">Risk warning:</b> Trading CFDs and forex carries a high level of risk and may not suit every investor. You can lose more than your deposit. [Legal entity] is authorised by [Regulator], licence [number], at [registered address, UAE]. Services are not offered in restricted jurisdictions.",
                bottom=["Privacy", "Terms", "Cookies", "Risk disclosure"],
@@ -203,7 +237,7 @@ T = {
                accept="Accept all", essential="Essential only", skip="Skip to content"),
     "ar": dict(risk="<b>تحذير المخاطر:</b> عقود الفروقات منتجات بالرافعة المالية وقد تخسر أكثر من إيداعك. تداول فقط بأموال يمكنك تحمّل خسارتها.",
                traders="المتداولون", partners="الشركاء", cal="المفكرة الاقتصادية", contact="اتصل بنا", other="English",
-               login="تسجيل الدخول", open="افتح حساباً", menu="القائمة", search="بحث", close="إغلاق",
+               login="تسجيل الدخول", open="افتح حساباً", theme="التبديل بين الوضع الفاتح والداكن", menu="القائمة", search="بحث", close="إغلاق",
                tagline="تداول بمستوى المؤسسات، مصمَّم للمتداول العربي.",
                legal="<b style=\"color:#ddd\">تحذير المخاطر:</b> ينطوي تداول عقود الفروقات والعملات على مخاطر مرتفعة وقد لا يناسب جميع المستثمرين، وقد تخسر أكثر من إيداعك. [الكيان القانوني] مرخَّص من [الجهة التنظيمية]، ترخيص رقم [الرقم]، وعنوانه [العنوان المسجل، الإمارات]. لا تُقدَّم الخدمات في الدول المحظورة.",
                bottom=["الخصوصية", "الشروط", "ملفات الارتباط", "إفصاح المخاطر"],
@@ -221,6 +255,12 @@ def other_lang_url(path, lang):
     if lang == "en":
         return localize(path if path in AR_PAGES else "/", "ar")
     return localize(path, "en")
+
+
+THEME_ICO = ('<svg class="sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/>'
+             '<path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>'
+             '<svg class="moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'
+             '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>')
 
 
 def header(lang, path):
@@ -243,7 +283,7 @@ def header(lang, path):
     return f'''<a class="skip" href="#main">{t["skip"]}</a>
 <div class="risk">{t["risk"]}</div>
 <div class="top"><div class="wrap"><ul><li class="cur"><a href="{localize("/", lang)}">{t["traders"]}</a></li><li><a href="{localize("/partners", lang)}">{t["partners"]}</a></li></ul><ul><li class="hide-s"><a href="{localize("/platforms/webtrader", lang)}">WebTrader</a></li><li class="hide-s"><a href="{localize("/tools/calendar", lang)}">{t["cal"]}</a></li><li class="hide-s"><a href="{localize("/contact", lang)}">{t["contact"]}</a></li><li class="lang"><a href="{other}" hreflang="{"ar" if lang == "en" else "en"}" lang="{"ar" if lang == "en" else "en"}">{t["other"]}</a></li></ul></div></div>
-<header class="nav" id="nav"><div class="wrap"><a href="{localize("/", lang)}" aria-label="TharwaFX home">{logo(34, "line")}</a><ul class="nav-l">{"".join(nav_items)}</ul><a class="srch" href="{localize("/search", lang)}" aria-label="{t["search"]}">{SEARCH_ICO}</a><div class="acts"><a class="b o sm" href="{localize("/login", lang)}">{t["login"]}</a><a class="b p sm" href="{localize("/register", lang)}">{t["open"]}</a></div><button type="button" class="burger" aria-expanded="false" aria-controls="drawer" aria-label="{t["menu"]}"><i></i><i></i><i></i></button></div>{"".join(panels)}<div class="drawer" id="drawer" hidden><div class="drawer-b">{"".join(drawer)}<div class="drawer-a"><a class="b o w" href="{localize("/login", lang)}">{t["login"]}</a><a class="b p w" href="{localize("/register", lang)}">{t["open"]}</a><a class="lk" href="{other}">{t["other"]}</a></div></div></div></header>'''
+<header class="nav" id="nav"><div class="wrap"><a href="{localize("/", lang)}" aria-label="TharwaFX home">{logo(34, "line")}</a><ul class="nav-l">{"".join(nav_items)}</ul><a class="srch" href="{localize("/search", lang)}" aria-label="{t["search"]}">{SEARCH_ICO}</a><button type="button" class="theme-t" data-theme-toggle aria-label="{t["theme"]}">{THEME_ICO}</button><div class="acts"><a class="b o sm" href="{localize("/login", lang)}">{t["login"]}</a><a class="b p sm" href="{localize("/register", lang)}">{t["open"]}</a></div><button type="button" class="burger" aria-expanded="false" aria-controls="drawer" aria-label="{t["menu"]}"><i></i><i></i><i></i></button></div>{"".join(panels)}<div class="drawer" id="drawer" hidden><div class="drawer-b">{"".join(drawer)}<div class="drawer-a"><a class="b o w" href="{localize("/login", lang)}">{t["login"]}</a><a class="b p w" href="{localize("/register", lang)}">{t["open"]}</a><a class="lk" href="{other}">{t["other"]}</a></div></div></div></header>'''
 
 
 def footer(lang):
@@ -278,6 +318,7 @@ def page(lang, path, title, desc, main, sid="", shell=True):
 <link rel="canonical" href="{canon}">{alt}
 <meta property="og:title" content="{html.escape(full_title)}"><meta property="og:description" content="{html.escape(desc)}">{og_tag}
 <meta name="theme-color" content="#0A0D12">
+<script>try{{if(localStorage.getItem("tfx-theme")==="light")document.documentElement.dataset.site="light"}}catch(e){{}}</script>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Satoshi-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -563,6 +604,10 @@ def results(s, sid):
 
 def transform(main, sid, lang):
     base = sid.split(":")[0] if ":" in sid else sid
+    if base == "P01":
+        # The home page follows the TharwaFX_Website.html reference (build/home_v3.py).
+        import home_v3
+        return home_v3.render(lang)
     s = crumbs(main, lang)
     s = faqs(s, lang)
     s = fields(s, lang, base)
@@ -767,7 +812,7 @@ def main():
 
     def emit(sid, lang, path, main_html):
         out = transform(main_html, sid, lang)
-        title, desc = meta(out)
+        title, desc = meta(main_html if sid == "P01" else out)
         write(lang, path, page(lang, path, title, desc, out, sid))
         index.append({"t": title, "d": desc, "u": localize(path, lang), "l": lang})
 
@@ -827,6 +872,7 @@ def main():
               open(os.path.join(ROOT, "build", "images.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     soften_corners()
     rebrand()
+    themeable()
     print(f"Built {len(index) + 2} pages and {apps} client-area screens into {OUT}")
 
 
