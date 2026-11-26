@@ -486,10 +486,11 @@ def render(lang):
            f'<p class="lead3">{t["w5_p"]}</p></div><a class="btn btn-g" href="{L("/register")}">{t["start"]}</a></div><div class="w7s">{why}</div></div></section>')
     # offer
     steps = "".join(f'<li><b>{i + 1}</b><div><h3>{a}</h3><p>{b}</p></div></li>' for i, (a, b) in enumerate(t["of_steps"]))
-    offer = (f'<section class="band4" id="offer"><div class="wrap of5"><div class="of5-card"><small>{t["of_k"]}</small><div class="of5-big">{t["of_big"]}</div>'
-             f'<div class="of5-sub">{t["of_sub"]}</div><div class="of5-plus">{t["of_plus"]}</div></div>'
-             f'<div><div class="k3">{t["of_k"]}</div><h2>{t["of_h"]}</h2><p class="lead3">{t["of_p"]}</p><ol class="of5-steps">{steps}</ol>'
-             f'<a class="btn btn-g" href="{L("/register")}">{t["of_btn"]}</a><div class="note3">{t["of_note"]}</div></div></div></section>')
+    offer = (f'<section class="band4" id="offer"><div class="wrap"><div class="of7">'
+             f'<div class="of7-pic">{img("offer-gift")}<div class="of7-badge"><small>{t["of_k"]}</small><b dir="ltr">{t["of_big"]}</b>'
+             f'<span>{t["of_sub"]}</span><em>{t["of_plus"]}</em></div></div>'
+             f'<div class="of7-c"><div class="k3">{t["of_k"]}</div><h2>{t["of_h"]}</h2><p class="lead3">{t["of_p"]}</p><ol class="of7-steps">{steps}</ol>'
+             f'<div class="of7-a"><a class="btn btn-g" href="{L("/register")}">{t["of_btn"]}</a><span class="note3">{t["of_note"]}</span></div></div></div></div></section>')
     # pricing: the quote cards beside a big 0.0
     start_g = q4.index('<div class="qc4-grid"')
     end_g = q4.index('<div><div class="k3">', start_g)
