@@ -108,7 +108,7 @@ def ico(name):
     return f'<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">{ICO[name]}</svg>'
 
 
-def render(lang):
+def render_v3(lang):
     t, L = T[lang], (lambda p: p if p.startswith("#") else B.localize(p, lang))
     ar = lang == "ar"
     arrow = "←" if ar else "→"
@@ -166,3 +166,128 @@ def render(lang):
              f'<div class="btns3"><a class="btn btn-g btn-lg" href="{L("/register")}">{t["start"]}</a><a class="btn btn-o btn-lg" href="{L("/demo")}">{t["demo"]}</a></div></div></div>'
              '</div></section>')
     return hero + markets + why + plat + accounts + app + start
+
+
+# Sections modelled on the icmarkets.eu home page order, written for TharwaFX with its own figures.
+T["en"].update(
+    q_k="Raw Spread", q_h="Trade with raw spreads",
+    q_p="Pricing straight from our liquidity providers, with spreads from 0.0 pips, no requotes and no dealing desk in the way. Made for active traders, scalpers and automated strategies.",
+    q_bid="Bid", q_ask="Ask", q_sp="Spread", buy="Buy", sell="Sell",
+    sp_h="Spreads from 0.0 pips",
+    sp_li=["Raw pricing with the commission shown up front, never hidden in the spread.",
+           "A mix of tier-1 bank and non-bank liquidity keeps prices tight around the clock, five days a week."],
+    sp_btn="Pricing overview", sp_alt="The TharwaFX mark as a steel and green sculpture",
+    ex=[("Fast order execution", ["Orders filled in about 30 ms on average.", "Servers in Equinix LD4 and DX1, next to our price feeds."]),
+        ("Deep, real liquidity", ["Quotes from several tier-1 providers, never recycled.", "Less slippage when the market moves fast."])],
+    ex_btn="Raw pricing benefits",
+    pl_h="Powerful trading platforms", pl_p="One login and one balance across MetaTrader 5, our WebTrader and the TharwaFX app.",
+    pl_names=["MetaTrader 5", "WebTrader", "TharwaFX app"], pl_dev=["Windows", "Mac", "Web browser", "iPhone and iPad", "Android"],
+    pl_btn="Platforms", pl_alt="TharwaFX on a laptop, tablet and phone",
+    gm_h="Global markets at your fingertips", gm_p="Trade 2,000+ instruments as CFDs from one account.",
+    gm=[("Forex", "/markets/forex"), ("Metals", "/markets/metals"), ("Indices", "/markets/indices"), ("Commodities", "/markets/commodities"), ("Shares", "/markets/stocks"), ("Crypto", "/markets/crypto")],
+    mo_h="Your money, your way",
+    mo=[("Instant deposits", "Cards, Apple Pay and Google Pay land in seconds."), ("Fast withdrawals", "Most requests processed the same working day."), ("No fees from us", "We charge nothing to deposit or withdraw.")],
+    mo_btn="Payment methods", mo_note="Your bank or wallet may charge its own fees.", mo_alt="A phone and a green card",
+    st4_h="Open an account in 4 steps",
+    steps4=[("Register", "Choose an account type and fill in the short application."),
+            ("Verify", "Confirm your identity online in a few minutes."),
+            ("Fund", "Deposit with a card, bank transfer or e-wallet."),
+            ("Trade", "Go live and access 2,000+ instruments.")],
+    risk="Your capital is at risk.",
+    cl4_h="Start trading", cl4_p="with raw spreads, fast execution and Arabic support around the clock.", get="Get started")
+T["ar"].update(
+    q_k="السبريد الخام", q_h="تداول بسبريد خام",
+    q_p="أسعار مباشرة من مزودي السيولة لدينا، بسبريد يبدأ من 0.0 نقطة، دون إعادة تسعير ودون مكتب تداول وسيط. مصمم للمتداولين النشطين والمضاربين السريعين والاستراتيجيات الآلية.",
+    q_bid="عرض", q_ask="طلب", q_sp="السبريد", buy="شراء", sell="بيع",
+    sp_h="سبريد يبدأ من 0.0 نقطة",
+    sp_li=["تسعير خام مع عمولة واضحة من البداية، لا تختبئ داخل السبريد.",
+           "مزيج من سيولة البنوك الكبرى ومزودين آخرين يحافظ على أسعار ضيقة على مدار الساعة، خمسة أيام في الأسبوع."],
+    sp_btn="نظرة على التسعير", sp_alt="شعار ثروة كمجسم من الفولاذ والأخضر",
+    ex=[("تنفيذ سريع للأوامر", ["تنفيذ الأوامر خلال نحو 30 جزءاً من الثانية في المتوسط.", "خوادم في Equinix LD4 وDX1 بجوار مصادر الأسعار."]),
+        ("سيولة عميقة وحقيقية", ["أسعار من عدة مزودين من الدرجة الأولى، دون إعادة تدوير.", "انزلاق سعري أقل عندما يتحرك السوق بسرعة."])],
+    ex_btn="مزايا التسعير الخام",
+    pl_h="منصات تداول قوية", pl_p="دخول واحد ورصيد واحد عبر ميتاتريدر 5 ومنصة الويب وتطبيق ثروة.",
+    pl_names=["ميتاتريدر 5", "منصة الويب", "تطبيق ثروة"], pl_dev=["ويندوز", "ماك", "المتصفح", "آيفون وآيباد", "أندرويد"],
+    pl_btn="المنصات", pl_alt="ثروة على حاسوب محمول وجهاز لوحي وهاتف",
+    gm_h="أسواق العالم بين يديك", gm_p="تداول أكثر من 2,000 أداة كعقود فروقات من حساب واحد.",
+    gm=[("العملات", "/markets/forex"), ("المعادن", "/markets/metals"), ("المؤشرات", "/markets/indices"), ("السلع", "/markets/commodities"), ("الأسهم", "/markets/stocks"), ("العملات الرقمية", "/markets/crypto")],
+    mo_h="أموالك، بطريقتك",
+    mo=[("إيداع فوري", "البطاقات وApple Pay وGoogle Pay تصل خلال ثوانٍ."), ("سحب سريع", "معظم الطلبات تُعالج في نفس يوم العمل."), ("بدون رسوم منا", "لا نفرض أي رسوم على الإيداع أو السحب.")],
+    mo_btn="طرق الدفع", mo_note="قد يفرض بنكك أو محفظتك رسوماً خاصة.", mo_alt="هاتف وبطاقة خضراء",
+    st4_h="افتح حسابك في 4 خطوات",
+    steps4=[("سجّل", "اختر نوع الحساب واملأ الطلب القصير."),
+            ("تحقق", "أكّد هويتك عبر الإنترنت في دقائق."),
+            ("موّل", "أودع بالبطاقة أو التحويل البنكي أو المحفظة الإلكترونية."),
+            ("تداول", "ابدأ حسابك الحقيقي مع أكثر من 2,000 أداة.")],
+    risk="رأس مالك معرض للخطر.",
+    cl4_h="ابدأ التداول", cl4_p="بسبريد خام وتنفيذ سريع ودعم عربي على مدار الساعة.", get="ابدأ الآن")
+
+QUOTES = [("EUR/USD", 5, .1), ("GBP/USD", 5, .3), ("AUD/USD", 5, .2), ("XAU/USD", 2, 12)]
+PAY = ["visa", "mastercard", "applepay", "googlepay", "skrill", "neteller", "tether"]
+CHECK = ('<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="var(--g)"/>'
+         '<path d="M6 10.4l2.6 2.6L14.2 7.6" fill="none" stroke="#06130A" stroke-width="2"/></svg>')
+
+
+def li(items):
+    return '<ul class="ck4">' + "".join(f"<li>{CHECK}<span>{x}</span></li>" for x in items) + "</ul>"
+
+
+def big(v):
+    """A quote with the pips large, like a dealing screen: 1.08|42|3."""
+    return f'{v[:-3]}<b>{v[-3:-1]}</b><sup>{v[-1]}</sup>'
+
+
+def render(lang):
+    t, L = T[lang], (lambda p: p if p.startswith("#") else B.localize(p, lang))
+    old = render_v3(lang)
+    hero, rest = old.split('<section class="band" id="markets">', 1)
+    markets = '<section class="band" id="markets">' + rest.split('<section class="band" id="why"', 1)[0]
+    accounts = '<section class="band" id="accounts"' + rest.split('<section class="band" id="accounts"', 1)[1].split(
+        '<section class="band" style="padding-top:0"><div class="wrap"><div class="app3', 1)[0]
+    price = {r[0]: r[3] for k in DATA for r in DATA[k]}
+    btns = (f'<div class="btns3"><a class="btn btn-g" href="{L("/register")}">{t["start"]}</a>'
+            f'<a class="btn btn-o" href="{L("/demo")}">{t["demo"]}</a></div>')
+
+    cards = ""
+    for sym, d, sp in QUOTES:
+        unit = .01 if d == 2 else 1e-4
+        bid, ask = f"{price[sym]:.{d}f}", f"{price[sym] + sp * unit:.{d}f}"
+        cards += (f'<div class="qc4" data-q="{sym}" data-d="{d}" data-p="{price[sym]}" data-sp="{sp * unit}">'
+                  f'<div class="qc4-h"><b>{sym}</b><span class="up" data-k="ch">+0.00%</span></div>'
+                  f'<div class="qc4-p"><div><small>{t["q_bid"]}</small><div class="px" data-k="bid">{big(bid)}</div></div>'
+                  f'<div><small>{t["q_ask"]}</small><div class="px" data-k="ask">{big(ask)}</div></div></div>'
+                  f'<div class="qc4-s"><small>{t["q_sp"]}</small><b>{sp}</b></div>'
+                  f'<div class="qc4-b"><a class="sell" href="{L("/register")}">{t["sell"]}</a><a class="buy" href="{L("/register")}">{t["buy"]}</a></div></div>')
+    raw = (f'<section class="band4 dark-island q4" id="raw"><div class="wrap q4-in"><div class="qc4-grid" data-q4>{cards}</div>'
+           f'<div><div class="k3">{t["q_k"]}</div><h2>{t["q_h"]}</h2><p class="lead3">{t["q_p"]}</p>{btns}'
+           f'<div class="note3">{t["mk_note"]}</div></div></div></section>')
+
+    def img(n, alt):
+        return f'<img src="{B.img_url(n)}" alt="{alt}" loading="lazy" decoding="async">'
+    spreads = (f'<section class="band4"><div class="wrap split4-in"><div><h2>{t["sp_h"]}</h2>{li(t["sp_li"])}'
+               f'<a class="btn btn-g" href="{L("/accounts/raw-spread")}">{t["sp_btn"]}</a></div>'
+               f'<div class="pic4">{img("why-sculpture", t["sp_alt"])}</div></div></section>')
+    cols = "".join(f'<div class="ex4"><h2>{h}</h2>{li(x)}</div>' for h, x in t["ex"])
+    execution = (f'<section class="band4 alt4"><div class="wrap"><div class="ex4-grid">{cols}</div>'
+                 f'<a class="btn btn-g" href="{L("/accounts/raw-spread")}">{t["ex_btn"]}</a></div></section>')
+    names = "".join(f'<span class="pn4">{n}</span>' for n in t["pl_names"])
+    platforms = (f'<section class="band4" id="platforms"><div class="wrap split4-in rev4"><div class="pic4">{img("platform-showcase", t["pl_alt"])}</div>'
+                 f'<div><h2>{t["pl_h"]}</h2><p class="lead3">{t["pl_p"]}</p><div class="pns4">{names}</div>{li(t["pl_dev"])}'
+                 f'<a class="btn btn-g" href="{L("/platforms")}">{t["pl_btn"]}</a></div></div></section>')
+    arrow = "←" if lang == "ar" else "→"
+    gm = "".join(f'<a class="gm4" href="{L(h)}"><span>{n}</span><i aria-hidden="true">{arrow}</i></a>' for n, h in t["gm"])
+    markets = markets.replace('<section class="band" id="markets">', '<section class="band4 alt4" id="markets">', 1)
+    markets = markets.replace(f'<div class="k3">{t["mk_k"]}</div><h2>{t["mk_h"]}</h2>',
+                              f'<div class="k3">{t["mk_k"]}</div><h2>{t["gm_h"]}</h2><p class="lead3">{t["gm_p"]}</p>', 1)
+    mo = "".join(f'<div class="mo4"><h3>{h}</h3><p>{p}</p></div>' for h, p in t["mo"])
+    pays = "".join(f'<span class="pay4"><img src="/assets/img/payments/{n}.svg" alt="{n}" loading="lazy"></span>' for n in PAY)
+    money = (f'<section class="band4" id="funding"><div class="wrap split4-in"><div><h2>{t["mo_h"]}</h2><div class="mos4">{mo}</div>'
+             f'<div class="pays4">{pays}</div><a class="btn btn-g" href="{L("/funding/deposits")}">{t["mo_btn"]}</a><div class="note3">{t["mo_note"]}</div></div>'
+             f'<div class="pic4">{img("video-deposit", t["mo_alt"])}</div></div></section>')
+    accounts = accounts.replace('<section class="band" id="accounts" style="padding-top:0">', '<section class="band4 alt4" id="accounts">', 1)
+    steps = "".join(f'<div class="st4"><div class="n">{i + 1}</div><h3>{h}</h3><p>{p}</p></div>' for i, (h, p) in enumerate(t["steps4"]))
+    start = (f'<section class="band4" id="start"><div class="wrap"><h2 class="c4">{t["st4_h"]}</h2><div class="steps4">{steps}</div>'
+             f'<div class="c4"><a class="btn btn-g btn-lg" href="{L("/register")}">{t["open"]}</a><div class="note3">{t["risk"]}</div></div></div></section>')
+    close = (f'<section class="close4 dark-island" style="--bg:url({B.img_url("band-close")})"><div class="wrap c4"><h2>{t["cl4_h"]}</h2><p class="lead3">{t["cl4_p"]}</p>'
+             f'<div class="btns3"><a class="btn btn-g btn-lg" href="{L("/register")}">{t["get"]}</a><a class="btn btn-o btn-lg" href="{L("/demo")}">{t["demo"]}</a></div></div></section>')
+    return hero + raw + spreads + execution + platforms + markets + money + accounts + start + close

@@ -1169,3 +1169,25 @@ window.TFX_MOTION_RATE = 0.5;
   function fit() { body.style.setProperty('--chrome-h', ((top ? top.offsetHeight : 0) + (nav ? nav.offsetHeight : 0)) + 'px'); }
   fit(); addEventListener('resize', fit);
 })();
+
+/* Home quote cards: sample bid/ask that tick, with the pips large like a dealing screen. */
+(function () {
+  var grid = document.querySelector('[data-q4]'); if (!grid) return;
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cards = [].slice.call(grid.querySelectorAll('.qc4')).map(function (c) {
+    var p = +c.dataset.p; return { el: c, d: +c.dataset.d, sp: +c.dataset.sp, open: p, px: p };
+  });
+  function big(v) { return v.slice(0, -3) + '<b>' + v.slice(-3, -1) + '</b><sup>' + v.slice(-1) + '</sup>'; }
+  function tick() {
+    cards.forEach(function (q) {
+      if (Math.random() < .4) return;
+      var d = (Math.random() - .5) * q.open * .0003; q.px += d;
+      var bid = q.el.querySelector('[data-k=bid]'), ask = q.el.querySelector('[data-k=ask]'), ch = q.el.querySelector('[data-k=ch]');
+      bid.innerHTML = big(q.px.toFixed(q.d)); ask.innerHTML = big((q.px + q.sp).toFixed(q.d));
+      var c = +((q.px / q.open - 1) * 100).toFixed(2) || 0;
+      ch.textContent = (c >= 0 ? '+' : '') + c.toFixed(2) + '%'; ch.className = c >= 0 ? 'up' : 'dn';
+      if (!reduce) [bid, ask].forEach(function (x) { x.classList.remove('flash-up', 'flash-dn'); void x.offsetWidth; x.classList.add(d >= 0 ? 'flash-up' : 'flash-dn'); });
+    });
+  }
+  setInterval(tick, 1600);
+})();
