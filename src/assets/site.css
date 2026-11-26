@@ -955,3 +955,14 @@ input,select,textarea{background-color:var(--input)}
 .seg{background:var(--input);border-radius:var(--radius-ui)}
 .seg button.on,.chip.on,.pill.on{background:#fff;color:var(--night);border-color:#fff;font-weight:600}
 .light .seg button.on,.light .chip.on,.light .pill.on{background:var(--night);color:#fff;border-color:var(--night)}
+/* Home hero: the 3D brand mark scene, shown whole (no fade), never mirrored; the Arabic page has its own composition. */
+.hero-brand,.hero-brand.still,[dir=rtl] .hero-brand{inset:0;opacity:1;transform:none;mask-image:none;-webkit-mask-image:none}
+.hero-brand img,.hero-brand.still img{animation:none;object-fit:cover;object-position:right center}
+[dir=rtl] .hero-brand img{object-position:left center}
+.hero-brand:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(10,13,18,.82),rgba(10,13,18,.55) 38%,rgba(10,13,18,0) 62%)}
+[dir=rtl] .hero-brand:after{background:linear-gradient(270deg,rgba(10,13,18,.82),rgba(10,13,18,.55) 38%,rgba(10,13,18,0) 62%)}
+@media(max-width:767px){
+.hero-brand img,.hero-brand.still img{opacity:.42;object-position:80% 30%}
+[dir=rtl] .hero-brand img{object-position:20% 30%}
+.hero-brand:after,[dir=rtl] .hero-brand:after{background:linear-gradient(180deg,rgba(10,13,18,.15),rgba(10,13,18,.5) 30%,rgba(10,13,18,.62) 60%,rgba(10,13,18,.3))}
+}

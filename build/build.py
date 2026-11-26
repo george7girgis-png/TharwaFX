@@ -242,7 +242,7 @@ def header(lang, path):
     return f'''<a class="skip" href="#main">{t["skip"]}</a>
 <div class="risk">{t["risk"]}</div>
 <div class="top"><div class="wrap"><ul><li class="cur"><a href="{localize("/", lang)}">{t["traders"]}</a></li><li><a href="{localize("/partners", lang)}">{t["partners"]}</a></li></ul><ul><li class="hide-s"><a href="{localize("/platforms/webtrader", lang)}">WebTrader</a></li><li class="hide-s"><a href="{localize("/tools/calendar", lang)}">{t["cal"]}</a></li><li class="hide-s"><a href="{localize("/contact", lang)}">{t["contact"]}</a></li><li class="lang"><a href="{other}" hreflang="{"ar" if lang == "en" else "en"}" lang="{"ar" if lang == "en" else "en"}">{t["other"]}</a></li></ul></div></div>
-<header class="nav" id="nav"><div class="wrap"><a href="{localize("/", lang)}" aria-label="TharwaFX home">{logo(40)}</a><ul class="nav-l">{"".join(nav_items)}</ul><a class="srch" href="{localize("/search", lang)}" aria-label="{t["search"]}">{SEARCH_ICO}</a><div class="acts"><a class="b o sm" href="{localize("/login", lang)}">{t["login"]}</a><a class="b p sm" href="{localize("/register", lang)}">{t["open"]}</a></div><button type="button" class="burger" aria-expanded="false" aria-controls="drawer" aria-label="{t["menu"]}"><i></i><i></i><i></i></button></div>{"".join(panels)}<div class="drawer" id="drawer" hidden><div class="drawer-b">{"".join(drawer)}<div class="drawer-a"><a class="b o w" href="{localize("/login", lang)}">{t["login"]}</a><a class="b p w" href="{localize("/register", lang)}">{t["open"]}</a><a class="lk" href="{other}">{t["other"]}</a></div></div></div></header>'''
+<header class="nav" id="nav"><div class="wrap"><a href="{localize("/", lang)}" aria-label="TharwaFX home">{logo(34, "line")}</a><ul class="nav-l">{"".join(nav_items)}</ul><a class="srch" href="{localize("/search", lang)}" aria-label="{t["search"]}">{SEARCH_ICO}</a><div class="acts"><a class="b o sm" href="{localize("/login", lang)}">{t["login"]}</a><a class="b p sm" href="{localize("/register", lang)}">{t["open"]}</a></div><button type="button" class="burger" aria-expanded="false" aria-controls="drawer" aria-label="{t["menu"]}"><i></i><i></i><i></i></button></div>{"".join(panels)}<div class="drawer" id="drawer" hidden><div class="drawer-b">{"".join(drawer)}<div class="drawer-a"><a class="b o w" href="{localize("/login", lang)}">{t["login"]}</a><a class="b p w" href="{localize("/register", lang)}">{t["open"]}</a><a class="lk" href="{other}">{t["other"]}</a></div></div></div></header>'''
 
 
 def footer(lang):
@@ -460,7 +460,7 @@ MARKET_ORDER = ["forex", "metals", "indices", "stocks", "commodities", "crypto"]
 def images(s, sid, lang):
     if sid == "P01":
         s = s.replace('#000 70%);border-bottom:1px solid #1e1e1e">',
-                      '#000 70%);border-bottom:1px solid #1e1e1e">' + media("home-uae-v2", "home-uae-v2", "hero-img hero-v2", eager=True), 1)
+                      '#000 70%);border-bottom:1px solid #1e1e1e">' + media("home-brand", "home-brand" if lang == "en" else "home-brand-ar", "hero-img hero-v2 hero-brand", eager=True), 1)
         s = s.replace('<div style="border-bottom:1px solid #1e1e1e;padding:28px 0"><div class="wrap g5">', '<div class="stats"><div class="wrap g5">', 1)
         # The market board is frosted glass, so the globe shows through it.
         s = s.replace('<div><div class="row sb mb16"><b>', '<div class="glass-board"><div class="row sb mb16"><b>', 1)
