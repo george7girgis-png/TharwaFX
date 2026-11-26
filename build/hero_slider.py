@@ -10,13 +10,13 @@ def render(s, lang):
     heading = 'ذكاء يوسّع رؤيتك.' if ar else 'A new dimension<br>of market intelligence.'
     lead = ('استكشف أدوات لتحليل الأسواق وقراءة الأخبار واختبار الاستراتيجيات، مع بقاء القرار وحدود المخاطر بين يديك.' if ar else
             'Explore AI-assisted analysis, news sentiment and strategy testing. Your decisions. Your limits. A wider perspective.')
-    first, second = ('الأسواق', 'ذكاء ثروة') if ar else ('The markets', 'TharwaFx AI')
+    first, second = ('الأسواق', 'ذكاء ثروة') if ar else ('The markets', 'TharwaFX AI')
     next_label, prev_label = ('الشريحة التالية', 'الشريحة السابقة') if ar else ('Next slide', 'Previous slide')
     ai = (f'<article class="hero-panel ai-home-hero" id="feature-ai" role="group" aria-roledescription="slide" aria-label="2 / 2 — {second}" hidden inert>'
           f'{B.media("ai-candles-loop", "ai-candles", "ai-home-art", eager=True)}<div class="ai-home-grid" aria-hidden="true"></div>'
           f'<div class="wrap ai-home-inner"><div class="ai-home-copy">'
           f'<h2>{heading}</h2><p>{lead}</p><div class="row wr mt32"><a class="b p lg2" href="{B.localize("/ai", lang)}">'
-          f'{"اكتشف ذكاء ثروة" if ar else "Discover TharwaFx AI"} <span aria-hidden="true">{"←" if ar else "→"}</span></a>'
+          f'{"اكتشف ذكاء ثروة" if ar else "Discover TharwaFX AI"} <span aria-hidden="true">{"←" if ar else "→"}</span></a>'
           f'<a class="b o lg2" href="{B.localize("/ai", lang)}#auto">{"استكشف المحاكاة" if ar else "Explore the simulator"}</a></div>'
           f'<div class="ai-home-pills"><span>{"تحليل السوق" if ar else "Market analysis"}</span><span>{"قراءة الأخبار" if ar else "News sentiment"}</span>'
           f'<span>{"اختبار الاستراتيجيات" if ar else "Strategy testing"}</span></div>'

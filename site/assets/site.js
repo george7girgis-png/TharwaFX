@@ -1,6 +1,6 @@
 // Shared visual playback speed; functional timers keep real-world timing.
 window.TFX_MOTION_RATE = 0.5;
-// TharwaFx public site: navigation, banners, toggles, forms, calculators,
+// TharwaFX public site: navigation, banners, toggles, forms, calculators,
 // glossary and search. No dependencies; every feature checks for its markup.
 (function () {
   "use strict";

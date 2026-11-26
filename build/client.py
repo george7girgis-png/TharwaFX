@@ -90,7 +90,7 @@ def sidebar(sd, sid, lang):
         return f'<a class="it{on}" href="{loc(path, lang)}"{cur}>{m.group(1)}</a>'
     sd = re.sub(r'<div class="it ?(?:on)?">(.*?)</div>', item, sd, flags=re.S)
     sd = re.sub(r'<div style="padding:6px 10px 20px">(<span class="lg">.*?</span></span>)</div>',
-                lambda m: f'<div style="padding:6px 10px 20px"><a href="{loc("/client/home", lang)}" aria-label="{"منطقة عميل TharwaFx" if lang == "ar" else "TharwaFx client area"}">{m.group(1)}</a></div>',
+                lambda m: f'<div style="padding:6px 10px 20px"><a href="{loc("/client/home", lang)}" aria-label="{"منطقة عميل TharwaFX" if lang == "ar" else "TharwaFX client area"}">{m.group(1)}</a></div>',
                 sd, count=1, flags=re.S)
     back = "العودة إلى الموقع" if lang == "ar" else "Back to website"
     sd = sd.replace('<div class="gx"></div>', f'<div class="gx"></div><a class="it" href="{B.localize("/", lang)}">{back}</a>', 1)
@@ -253,7 +253,7 @@ def transform(body, sid, lang):
     if sid.startswith("C") and sid != "C10":
         body = body.replace('<div class="l">', '<div class="l">' + B.media("auth-loop", "auth-panel", "auth-bg", eager=True), 1)
         s = re.sub(r'<div><span class="lg">(.*?)</span></span></div>',
-                   lambda m: f'<div class="row sb"><a href="{B.localize("/", lang)}" aria-label="TharwaFx home"><span class="lg">{m.group(1)}</span></span></a></div>', body, count=1, flags=re.S)
+                   lambda m: f'<div class="row sb"><a href="{B.localize("/", lang)}" aria-label="TharwaFX home"><span class="lg">{m.group(1)}</span></span></a></div>', body, count=1, flags=re.S)
     else:
         sd_start = body.find('<div class="sd">')
         sd = body[sd_start:B.div_end(body, sd_start)]

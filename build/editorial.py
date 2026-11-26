@@ -28,7 +28,7 @@ CONTENT = {
         ('Choose a clear subject', 'Tell us whether your question concerns account access, verification, funding or a trading platform. Include a concise description of the issue.', '/help', 'Browse common questions'),
         ('Keep your information safe', 'Do not include passwords, card security codes or one-time login codes. Documents should be submitted through the secure verification flow.', '/stay-safe', 'Read security guidance'),
         ('Check the available guidance', 'You may find the explanation you need in the help centre, glossary or platform pages while preparing your request.', '/platforms', 'Explore platforms')]),
-    'P36': ('Clarity at every step', 'TharwaFx brings market information, platform access and learning into one connected experience.', [
+    'P36': ('Clarity at every step', 'TharwaFX brings market information, platform access and learning into one connected experience.', [
         ('Language that makes sense', 'Trading has its own vocabulary. Our Arabic and English experience helps you explore the terminology and understand the next step.', '/tools/glossary', 'Explore trading terms'),
         ('A view of the whole journey', 'Explore markets, compare account structures and understand the platform before deciding how to proceed.', '/accounts', 'Explore accounts'),
         ('Learning alongside access', 'Use educational resources to understand the mechanics and risks of trading. Educational content is general information, not a personal recommendation.', '/academy', 'Visit the academy')]),
@@ -58,7 +58,7 @@ def enrich(s, sid, lang, localize):
     if lang == 'en':
         replacements = {
             '[Founding story to be supplied by the client: who started the company, why, and where it is based.]':
-                'TharwaFx is built around a straightforward idea: make the trading journey easier to understand. Explore markets, compare account structures and develop your knowledge through a connected Arabic and English experience.',
+                'TharwaFX is built around a straightforward idea: make the trading journey easier to understand. Explore markets, compare account structures and develop your knowledge through a connected Arabic and English experience.',
             'Your first 10 lessons in trading': 'The foundations of trading',
             '12 lessons, beginner': 'Start with the essentials',
             'Live in Arabic, [date]': 'Explore Arabic market education',

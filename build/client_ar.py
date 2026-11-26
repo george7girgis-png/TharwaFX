@@ -12,8 +12,8 @@ AR = {
     "Transactions": "المعاملات", "Statements": "الكشوف", "Platforms": "المنصات", "Your profile": "ملفك",
     "Verification": "التحقق", "Security": "الأمان", "Profile": "الملف الشخصي", "Notifications": "الإشعارات",
     "Support": "الدعم", "Back to website": "العودة إلى الموقع", "Verified": "موثّق", "All limits available": "جميع الحدود متاحة",
-    "AM": "أم", "Sign out": "تسجيل الخروج", "Client area": "منطقة العميل", "TharwaFx client area": "منطقة عميل TharwaFx",
-    "Menu": "القائمة", "Ahmed Al Mansoori": "أحمد المنصوري", "TharwaFx home": "الصفحة الرئيسية لـ TharwaFx",
+    "AM": "أم", "Sign out": "تسجيل الخروج", "Client area": "منطقة العميل", "TharwaFX client area": "منطقة عميل TharwaFX",
+    "Menu": "القائمة", "Ahmed Al Mansoori": "أحمد المنصوري", "TharwaFX home": "الصفحة الرئيسية لـ TharwaFX",
     "Risk warning:": "تحذير المخاطر:",
     "CFDs are leveraged products. You can lose more than you deposit. Trade only with money you can afford to lose.":
         "عقود الفروقات منتجات بالرافعة المالية وقد تخسر أكثر من إيداعك. تداول فقط بأموال يمكنك تحمّل خسارتها.",

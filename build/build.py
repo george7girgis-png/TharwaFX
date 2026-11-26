@@ -1,6 +1,6 @@
-"""Build the TharwaFx public website from the UI/UX book.
+"""Build the TharwaFX public website from the UI/UX book.
 
-Each public screen in design/TharwaFx_Website_UI_UX_Book.html is lifted into a real
+Each public screen in design/TharwaFX_Website_UI_UX_Book.html is lifted into a real
 page: the book's mock shell is replaced by a working header, mega menu and footer,
 fake controls become real links, buttons and inputs, and a few pages the book only
 templates (other markets, instruments, Standard account) are generated from it.
@@ -19,7 +19,7 @@ from content import (ACTIONS, AR_PAGES, BOOK_PAGES, CALC, CALC_OVERRIDES, CLIENT
                      GLOSSARY, IMAGES, INSTR, LINKS, MARKET_NAMES, MARKETS, MEGA)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BOOK = os.path.join(ROOT, "design", "TharwaFx_Website_UI_UX_Book.html")
+BOOK = os.path.join(ROOT, "design", "TharwaFX_Website_UI_UX_Book.html")
 SRC = os.path.join(ROOT, "src")
 OUT = os.path.join(ROOT, "site")
 
@@ -99,20 +99,77 @@ def instr_path(sym):
 
 # ---------------------------------------------------------------- book parsing
 
-LOGO = re.search(r'<svg width="32" height="32" viewBox="0 0 256 256" fill="none">(.*?)</svg>', book, re.S).group(1)
 SEARCH_ICO = re.search(r'<div class="row" style="color:var\(--t2\)">(<svg.*?</svg>)</div>', book, re.S).group(1)
 
 
-def logo(size=32, word=26, ar=20):
-    return (f'<span class="lg"><svg width="{size}" height="{size}" viewBox="0 0 256 256" fill="none" aria-hidden="true">{LOGO}</svg>'
-            f'<span class="wm" style="font-size:{word}px;color:#fff">Tharwa<em>Fx</em></span>'
-            f'<span class="ar" style="font-size:{ar}px">ثروة</span></span>')
+BRAND = os.path.join(SRC, "assets", "brand")
+
+
+def brand_svg(name):
+    """A logo file from src/assets/brand (drawn by make_logo.py), ready to inline: white follows currentColor, green follows --g."""
+    s = open(os.path.join(BRAND, name), encoding="utf-8").read().strip()
+    s = re.sub(r"<title>.*?</title>", "", s)
+    s = s.replace(' xmlns="http://www.w3.org/2000/svg"', "").replace(' role="img" aria-label="TharwaFX"', ' aria-hidden="true" focusable="false"')
+    return s.replace('fill="#FFFFFF"', 'fill="currentColor"').replace('fill="#34E834"', 'fill="var(--g)"')
+
+
+LOCKUP, LINE, ICON = brand_svg("logo.svg"), brand_svg("logo-line.svg"), brand_svg("icon.svg")
+
+
+def logo(height=40, kind="full"):
+    """The TharwaFX lockup (icon, TharwaFX and ثروة للتداول) or, with kind="line", the icon and TharwaFX on one line."""
+    svg = LOCKUP if kind == "full" else LINE
+    return f'<span class="lg lg-{kind}" style="--lg-h:{height}px">{svg}</span>'
+
+
+OLD_LOGO = re.compile(r'<span class="lg"><svg width="\d+" height="\d+" viewBox="0 0 256 256" fill="none"[^>]*>.*?</svg>'
+                      r'<span class="wm" style="font-size:(\d+)px;color:#fff">Tharwa<em>Fx</em></span>(<span class="ar"[^>]*>ثروة</span>)?</span>', re.S)
+
+
+OLD_ICON = re.compile(r'<svg[^>]* height="(\d+)" viewBox="0 0 256 256" fill="none"><rect x="6" y="6" width="244" height="244" stroke="#34E834".*?</svg>', re.S)
+
+
+def rebrand():
+    """Swap the book's old logo for the new one, and spell the name TharwaFX, across every built page."""
+    for here, _, files in os.walk(OUT):
+        for f in files:
+            if f.endswith((".html", ".json")):
+                path = os.path.join(here, f)
+                text = open(path, encoding="utf-8").read()
+                new = OLD_LOGO.sub(lambda m: logo(int(m.group(1)) * 2) if m.group(2) else logo(round(int(m.group(1)) * 1.3), "line"), text)
+                new = OLD_ICON.sub(lambda m: ICON.replace("<svg ", f'<svg height="{m.group(1)}" ', 1), new)
+                new = new.replace("TharwaFx", "TharwaFX")
+                if f.endswith(".html"):
+                    new = re.sub(r'style="([^"]*)"', lambda m: 'style="' + brand_colours(m.group(1)) + '"', new)
+                if new != text:
+                    open(path, "w", encoding="utf-8").write(new)
+
+
+# The book's neutrals, moved onto the brand's night scale (TharwaFX_Logo_Brand_UI.pdf): Night base, Panel,
+# Card, Input and Line surfaces, Muted text and Mist for light. Greens and red are already the brand's.
+BRAND_COLOURS = {
+    "#000": "#0A0D12", "#030605": "#0A0D12",
+    "#050505": "#0F1318", "#050906": "#0F1318", "#060606": "#0F1318", "#070707": "#0F1318", "#080808": "#0F1318",
+    "#060b08": "#0F1318", "#080b09": "#0F1318", "#090f0b": "#0F1318", "#0b0b0b": "#0F1318", "#0c0c0c": "#0F1318",
+    "#0d0d0d": "#151A21", "#0e0e0e": "#151A21", "#101612": "#151A21", "#111": "#151A21", "#141414": "#151A21",
+    "#161616": "#1B2129", "#1a1a1a": "#1B2129", "#1d1d1d": "#1B2129",
+    "#1e1e1e": "#222933", "#202a23": "#222933", "#232323": "#222933", "#2a2a2a": "#222933", "#233027": "#222933",
+    "#243029": "#222933", "#253028": "#222933", "#27382d": "#222933", "#29342c": "#222933", "#29382d": "#222933",
+    "#2c2c2c": "#2A323D", "#2f2f2f": "#2A323D", "#333": "#2A323D",
+    "#b4b4b4": "#A9B2BD", "#b9bfba": "#A9B2BD", "#8a8a8a": "#7C8794", "#909991": "#7C8794",
+    "#f6f6f6": "#F2F4F6", "#f2f5f2": "#F2F4F6",
+}
+_HEX = re.compile(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b")
+
+
+def brand_colours(css):
+    return _HEX.sub(lambda m: BRAND_COLOURS.get(m.group(0).lower(), m.group(0)), css)
 
 
 def book_css():
     start = book.find(":root{--g:")
     end = book.find("html{scroll-behavior:smooth")
-    return book[start:end]
+    return brand_colours(book[start:end]).replace("Geist", "Inter").replace("GMono", "Inter")
 
 
 def screens():
@@ -185,7 +242,7 @@ def header(lang, path):
     return f'''<a class="skip" href="#main">{t["skip"]}</a>
 <div class="risk">{t["risk"]}</div>
 <div class="top"><div class="wrap"><ul><li class="cur"><a href="{localize("/", lang)}">{t["traders"]}</a></li><li><a href="{localize("/partners", lang)}">{t["partners"]}</a></li></ul><ul><li class="hide-s"><a href="{localize("/platforms/webtrader", lang)}">WebTrader</a></li><li class="hide-s"><a href="{localize("/tools/calendar", lang)}">{t["cal"]}</a></li><li class="hide-s"><a href="{localize("/contact", lang)}">{t["contact"]}</a></li><li class="lang"><a href="{other}" hreflang="{"ar" if lang == "en" else "en"}" lang="{"ar" if lang == "en" else "en"}">{t["other"]}</a></li></ul></div></div>
-<header class="nav" id="nav"><div class="wrap"><a href="{localize("/", lang)}" aria-label="TharwaFx home">{logo(24, 20, 15)}</a><ul class="nav-l">{"".join(nav_items)}</ul><a class="srch" href="{localize("/search", lang)}" aria-label="{t["search"]}">{SEARCH_ICO}</a><div class="acts"><a class="b o sm" href="{localize("/login", lang)}">{t["login"]}</a><a class="b p sm" href="{localize("/register", lang)}">{t["open"]}</a></div><button type="button" class="burger" aria-expanded="false" aria-controls="drawer" aria-label="{t["menu"]}"><i></i><i></i><i></i></button></div>{"".join(panels)}<div class="drawer" id="drawer" hidden><div class="drawer-b">{"".join(drawer)}<div class="drawer-a"><a class="b o w" href="{localize("/login", lang)}">{t["login"]}</a><a class="b p w" href="{localize("/register", lang)}">{t["open"]}</a><a class="lk" href="{other}">{t["other"]}</a></div></div></div></header>'''
+<header class="nav" id="nav"><div class="wrap"><a href="{localize("/", lang)}" aria-label="TharwaFX home">{logo(40)}</a><ul class="nav-l">{"".join(nav_items)}</ul><a class="srch" href="{localize("/search", lang)}" aria-label="{t["search"]}">{SEARCH_ICO}</a><div class="acts"><a class="b o sm" href="{localize("/login", lang)}">{t["login"]}</a><a class="b p sm" href="{localize("/register", lang)}">{t["open"]}</a></div><button type="button" class="burger" aria-expanded="false" aria-controls="drawer" aria-label="{t["menu"]}"><i></i><i></i><i></i></button></div>{"".join(panels)}<div class="drawer" id="drawer" hidden><div class="drawer-b">{"".join(drawer)}<div class="drawer-a"><a class="b o w" href="{localize("/login", lang)}">{t["login"]}</a><a class="b p w" href="{localize("/register", lang)}">{t["open"]}</a><a class="lk" href="{other}">{t["other"]}</a></div></div></div></header>'''
 
 
 def footer(lang):
@@ -194,7 +251,7 @@ def footer(lang):
         f'<div><h5>{h}</h5><ul>{"".join(f"<li><a href=\"{localize(LINKS[lang].get(i) or LINKS['en'][i], lang)}\">{i}</a></li>" for i in items)}</ul></div>'
         for h, items in t["cols"])
     bottom = " · ".join(f'<a href="{localize(LINKS[lang].get(b) or LINKS["en"][b], lang)}">{b}</a>' for b in t["bottom"])
-    return f'''<footer class="ft"><div class="wrap"><div class="grid"><div><a href="{localize("/", lang)}" aria-label="TharwaFx home">{logo(30, 25, 19)}</a><p class="mt16">{t["tagline"]}</p></div>{cols}</div>
+    return f'''<footer class="ft"><div class="wrap"><div class="grid"><div><a href="{localize("/", lang)}" aria-label="TharwaFX home">{logo(52)}</a><p class="mt16">{t["tagline"]}</p></div>{cols}</div>
 <div class="leg">{t["legal"]}<div class="row sb mt16 wr"><span>© 2026 [Legal entity]</span><span>{bottom}</span></div></div></div></footer>
 <div class="cookie" id="cookie" hidden role="dialog" aria-labelledby="cookie-t"><div><b id="cookie-t">{t["cookie_t"]}</b><p class="sm mut mt8">{t["cookie_d"]}</p></div><div class="row wr"><button type="button" class="b p sm" data-cookie="all">{t["accept"]}</button><button type="button" class="b q sm" data-cookie="essential">{t["essential"]}</button></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>'''
@@ -202,7 +259,7 @@ def footer(lang):
 
 def page(lang, path, title, desc, main, sid="", shell=True):
     d = "rtl" if lang == "ar" else "ltr"
-    full_title = "TharwaFx | " + title if path == "/" else f"{title} | TharwaFx"
+    full_title = "TharwaFX | " + title if path == "/" else f"{title} | TharwaFX"
     canon = "https://tharwafx.com" + localize(path, lang)
     alt = ""
     if path in AR_PAGES:
@@ -219,9 +276,10 @@ def page(lang, path, title, desc, main, sid="", shell=True):
 <meta name="description" content="{html.escape(desc)}">
 <link rel="canonical" href="{canon}">{alt}
 <meta property="og:title" content="{html.escape(full_title)}"><meta property="og:description" content="{html.escape(desc)}">{og_tag}
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0A0D12">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/assets/fonts/Geist-100-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Satoshi-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/book.css?v={VERSION}">
 <link rel="stylesheet" href="/assets/site.css?v={VERSION}">
 <script defer src="/assets/site.js?v={VERSION}"></script>
@@ -519,8 +577,8 @@ def transform(main, sid, lang):
 def meta(main):
     h1 = re.search(r"<h1[^>]*>(.*?)</h1>", main, re.S)
     lead = re.search(r'<p class="lead[^"]*">(.*?)</p>', main, re.S)
-    title = text(re.sub(r"<br>", " ", h1.group(1))) if h1 else "TharwaFx"
-    return title, text(lead.group(1)) if lead else "Trade forex, gold, indices and stocks on MetaTrader 5 with TharwaFx."
+    title = text(re.sub(r"<br>", " ", h1.group(1))) if h1 else "TharwaFX"
+    return title, text(lead.group(1)) if lead else "Trade forex, gold, indices and stocks on MetaTrader 5 with TharwaFX."
 
 
 # ---------------------------------------------------------------- generated pages
@@ -609,7 +667,7 @@ def auth_transform(s, sid, lang):
     s = s.replace('<div class="l">', '<div class="l">' + media("auth-loop", "auth-panel", "auth-bg", eager=True), 1)
     # Left panel: logo goes home, plus a language switch.
     s = re.sub(r'<div><span class="lg">(.*?)</span></span></div>',
-               lambda m: f'<div class="row sb"><a href="{localize("/", lang)}" aria-label="TharwaFx home"><span class="lg">{m.group(1)}</span></span></a>'
+               lambda m: f'<div class="row sb"><a href="{localize("/", lang)}" aria-label="TharwaFX home"><span class="lg">{m.group(1)}</span></span></a>'
                          f'<a class="lk" href="{other_lang_url(path, lang)}">{t["other"]}</a></div>', s, count=1, flags=re.S)
 
     def field(m):
@@ -679,16 +737,18 @@ def main():
             except OSError:
                 pass
     shutil.copytree(os.path.join(SRC, "assets"), os.path.join(OUT, "assets"))
-    fonts = """@font-face{font-family:Geist;src:url(fonts/Geist-100-900.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:GMono;src:url(fonts/GMono-100-900.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:Plex;src:url(fonts/Plex-400.woff2) format("woff2");font-weight:400;size-adjust:110%;font-display:swap}
+    # Brand type: Satoshi for headlines, Inter for UI, prices and data, IBM Plex Sans Arabic for Arabic.
+    fonts = "".join(f'@font-face{{font-family:Satoshi;src:url(fonts/Satoshi-{w}.woff2) format("woff2");font-weight:{w};font-display:swap}}\n'
+                    for w in (300, 400, 500, 700, 900))
+    fonts += "".join(f'@font-face{{font-family:Inter;src:url(fonts/Inter-{w}.woff2) format("woff2");font-weight:{w};font-display:swap}}\n'
+                     for w in (400, 500, 600, 700))
+    fonts += """@font-face{font-family:Plex;src:url(fonts/Plex-400.woff2) format("woff2");font-weight:400;size-adjust:110%;font-display:swap}
 @font-face{font-family:Plex;src:url(fonts/Plex-500.woff2) format("woff2");font-weight:500;size-adjust:110%;font-display:swap}
 @font-face{font-family:Plex;src:url(fonts/Plex-600.woff2) format("woff2");font-weight:600;size-adjust:110%;font-display:swap}
 @font-face{font-family:Plex;src:url(fonts/Plex-700-800.woff2) format("woff2");font-weight:700 800;size-adjust:110%;font-display:swap}
 """
     open(os.path.join(OUT, "assets", "book.css"), "w", encoding="utf-8").write(fonts + book_css())
-    open(os.path.join(OUT, "assets", "favicon.svg"), "w", encoding="utf-8").write(
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" fill="#000"/>{LOGO}</svg>')
+    shutil.copy(os.path.join(BRAND, "favicon.svg"), os.path.join(OUT, "assets", "favicon.svg"))
 
     raw = {(sid, lang): main for sid, lang, main in screens() if sid in BOOK_PAGES or sid == "P44"}
     index = []
@@ -742,8 +802,8 @@ def main():
     index.extend(ai.build_all())
 
     open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(
-        '<!doctype html><meta charset="utf-8"><title>TharwaFx</title><meta http-equiv="refresh" content="0; url=/en/">'
-        '<link rel="canonical" href="https://tharwafx.com/en/"><a href="/en/">TharwaFx</a>')
+        '<!doctype html><meta charset="utf-8"><title>TharwaFX</title><meta http-equiv="refresh" content="0; url=/en/">'
+        '<link rel="canonical" href="https://tharwafx.com/en/"><a href="/en/">TharwaFX</a>')
     calc = {}
     for sym, (name, cat, price, *_rest) in INSTR.items():
         size, pip = CALC_OVERRIDES.get(sym, CALC[cat])
@@ -754,6 +814,7 @@ def main():
     json.dump({k: {"aspect": a, "prompt": p} for k, (a, p) in IMAGES.items()},
               open(os.path.join(ROOT, "build", "images.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     soften_corners()
+    rebrand()
     print(f"Built {len(index) + 2} pages and {apps} client-area screens into {OUT}")
 
 
