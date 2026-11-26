@@ -1312,3 +1312,4 @@ body.over-hero main>:first-child>.media:after{content:"";position:absolute;inset
 @media (max-width:560px){.qc4-grid{grid-template-columns:1fr}.gms4{grid-template-columns:repeat(2,minmax(0,1fr))}.steps4{grid-template-columns:1fr}#platforms .ck4{grid-template-columns:1fr}.qc4 .px b{font-size:26px}}
 @media (max-width:560px){.qc4:nth-child(n+3){display:none}}
 .qc4-h span,.qc4-s b{direction:ltr;unicode-bidi:isolate}
+body.over-hero .h3-hero{background-origin:border-box}
