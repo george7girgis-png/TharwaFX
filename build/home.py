@@ -12,7 +12,7 @@ ICONS = {
     "chart": '<path d="M7 4v16M17 4v16M4 8h6v7H4zM14 7h6v9h-6z"/>',
 }
 CTA = {"en": "Start with step 1", "ar": "ابدأ بالخطوة الأولى"}
-KICK = {"en": ("// Four steps", "// Funding", "// Safety"), "ar": ("أربع خطوات", "التمويل", "الأمان")}
+KICK = {"en": ("Four steps", "Funding", "Safety"), "ar": ("أربع خطوات", "التمويل", "الأمان")}
 
 
 def svg(name, size=22):

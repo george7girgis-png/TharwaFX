@@ -966,3 +966,84 @@ input,select,textarea{background-color:var(--input)}
 [dir=rtl] .hero-brand img{object-position:20% 30%}
 .hero-brand:after,[dir=rtl] .hero-brand:after{background:linear-gradient(180deg,rgba(10,13,18,.15),rgba(10,13,18,.5) 30%,rgba(10,13,18,.62) 60%,rgba(10,13,18,.3))}
 }
+
+/* ===== Brand redesign (TharwaFX_Logo_Brand_UI.pdf) =====
+   Night for focus, green for movement. Every band sits on Night or Panel (Mist is for text); cards are Card with a
+   soft Line border; numbers are thin Satoshi with quiet decimals; eyebrows are small green spaced capitals; one green
+   action per screen, the second action white (UI kit: Review order / Deposit / Withdraw). */
+h2,h3{font-weight:500}
+h1,.cta-band h2,.platform-copy h2{font-weight:700}
+/* eyebrows */
+.k,.mono.k,.platform-kicker,.editorial-eyebrow,.mkt-copy .k{display:inline-block;font-family:var(--font-ui);font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--g)}
+[lang=ar] .k,[lang=ar] .platform-kicker,[lang=ar] .editorial-eyebrow{letter-spacing:0;font-size:13px;text-transform:none;font-family:inherit}
+/* bands: the old light sections join the night palette */
+.alt{background:var(--panel);border-block:1px solid var(--line)}
+.sec+.sec:not(.alt):not(.cta-band){border-top:1px solid rgba(34,41,51,.6)}
+.card{background:var(--card);border-color:var(--line)}
+.card.hl{border-color:rgba(52,232,52,.45);background:linear-gradient(170deg,rgba(52,232,52,.07),var(--card) 45%)}
+/* buttons: the second action is white, the third quiet */
+.b.o:not(.sm){background:#fff;color:var(--night);border-color:#fff}
+.b.o:not(.sm):hover{background:var(--mist);color:var(--night);filter:none}
+.b.o.sm{border-color:rgba(255,255,255,.28)}
+.b.q{background:var(--input);color:#fff}
+/* hero: copy on the left, the 3D mark whole on the right */
+.hero-grid{grid-template-columns:minmax(0,640px)!important;min-height:620px;padding-top:88px!important;padding-bottom:120px!important}
+.home-primary>div[style*="inset:auto 0 0 0"]{display:none}
+.home-primary h1{font-size:76px!important;line-height:1.02}
+/* stats: one thin strip, as under the brand-sheet hero */
+.stats{padding:0;background:var(--panel);border-block:1px solid var(--line)}
+.stats .g5{gap:0}
+.stats .g5>div{padding:30px 12px 26px;border:0;border-radius:0;background:none;text-align:center;transform:none!important}
+.stats .g5>div+div{border-inline-start:1px solid var(--line)}
+.stats .g5>div:before{display:none}
+.stats .stat,.stats .stat .mono{font-family:var(--font-head);font-weight:300;font-size:44px;line-height:1.1;letter-spacing:-.02em;color:#fff}
+.stats .g5 .sm.mut{margin-top:8px;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+[lang=ar] .stats .g5 .sm.mut{letter-spacing:0;font-size:13px;text-transform:none}
+.stats-note{text-align:center;margin:0;padding:0 0 18px}
+/* markets: heading and live board side by side */
+.mkt-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,600px);gap:56px;align-items:center;margin-bottom:40px}
+.mkt-copy h2{margin-top:14px}
+.mkt-copy p{margin:16px 0 22px;color:var(--t2);font-size:17px;line-height:1.6;max-width:460px}
+.mkt-head .glass-board{background:var(--card);border-color:var(--line);box-shadow:0 30px 80px rgba(0,0,0,.35);-webkit-backdrop-filter:none;backdrop-filter:none}
+.mkt-head .glass-board .tbl{background:var(--panel);border-color:var(--line)}
+/* figures: thin Satoshi, the decimals quieter */
+.alt .card .bigt,.card .stat,.acct-fig,.alt .card b.mono{font-family:var(--font-head);font-weight:300}
+.q-dec{color:var(--muted)}
+/* safety and platform cards: plain charcoal, no corner brackets or scan line */
+.vault-card,.plat .card{background:var(--card);border-color:var(--line)}
+.vault-card:before,.vault-card:after,.vault-scan{display:none}
+.vault-ico,.plat .card .ico{box-shadow:none;background:rgba(52,232,52,.08);border-color:rgba(52,232,52,.2)}
+[class*="corner"]:before,[class*="corner"]:after{display:none}
+/* roadmap: flat numbered steps on a thin green rail */
+.road{background:none}.road-grid{display:none}
+.road-node{border-radius:50%;box-shadow:none!important;background:var(--panel)}
+.road-node>*{transform:none}
+.road-wrap.in .road-step:last-child .road-node{box-shadow:none!important}
+.road-card{background:var(--card);border-color:var(--line)}
+.road-card:before{display:none}
+.road-step:last-child .road-card{background:linear-gradient(170deg,rgba(52,232,52,.08),var(--card) 55%);border-color:rgba(52,232,52,.35)}
+.road-no{display:none}
+.road-fill{box-shadow:none}
+/* payment logos on Card tiles */
+.pay{background:var(--panel)}
+@media (max-width:991px){
+  .mkt-head{grid-template-columns:1fr;gap:28px}
+  .home-primary h1{font-size:56px!important}
+  .stats .g5>div:nth-child(odd){border-inline-start:0}
+  .stats .g5>div{border-top:1px solid var(--line)}
+}
+@media (max-width:767px){
+  .hero-grid{min-height:0;padding-top:56px!important;padding-bottom:64px!important}
+  .home-primary h1{font-size:44px!important}
+  .stats .stat,.stats .stat .mono{font-size:34px}
+}
+.hero-deck .b.o.lg2,.ai-hero .b.o.lg2{background:#fff;color:var(--night);border-color:#fff;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.hero-deck .b.o.lg2:hover,.ai-hero .b.o.lg2:hover{background:var(--mist);color:var(--night);border-color:var(--mist)}
+.hero-deck .b.o.lg2:before,.ai-hero .b.o.lg2:before{display:none}
+.account-benefits{border-top-color:var(--line);color:var(--t2)}
+.account-benefits li:before{background:var(--g)}
+.alt .lk,.alt .home-card-cta>span{color:var(--g)}
+.payment-logo{background:var(--card);border-color:var(--line);color:var(--mist)}
+.payment-logo:hover{background:var(--input);border-color:#2A323D}
+.payment-logo img{filter:brightness(0) invert(1);opacity:.85}
+.payment-logo:hover img{opacity:1}

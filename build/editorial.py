@@ -77,7 +77,7 @@ def enrich(s, sid, lang, localize):
     items = ''.join(f'<a class="editorial-card" href="{localize(path, lang)}"><span class="editorial-index mono">0{i+1}</span><h3>{esc(h)}</h3><p>{esc(p)}</p><span class="editorial-link">{esc(label)} <span aria-hidden="true">←</span></span></a>' if lang == 'ar' else
                     f'<a class="editorial-card" href="{localize(path, lang)}"><span class="editorial-index mono">0{i+1}</span><h3>{esc(h)}</h3><p>{esc(p)}</p><span class="editorial-link">{esc(label)} <span aria-hidden="true">→</span></span></a>'
                     for i, (h, p, path, label) in enumerate(cards))
-    section = f'<section class="sec editorial"><div class="wrap"><div class="editorial-heading"><span class="editorial-eyebrow mono">THARWAFX / {"تعرّف أكثر" if lang == "ar" else "EXPLORE"}</span><h2>{esc(title)}</h2><p class="lead">{esc(intro)}</p></div><div class="editorial-grid">{items}</div></div></section>'
+    section = f'<section class="sec editorial"><div class="wrap"><div class="editorial-heading"><span class="editorial-eyebrow mono">{"تعرّف أكثر" if lang == "ar" else "Explore"}</span><h2>{esc(title)}</h2><p class="lead">{esc(intro)}</p></div><div class="editorial-grid">{items}</div></div></section>'
     # Keep the final account CTA as the final section on the homepage.
     marker = s.rfind('<section') if sid == 'P01' else -1
     return s[:marker] + section + s[marker:] if marker >= 0 else s + section

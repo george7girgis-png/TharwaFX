@@ -140,6 +140,7 @@ def rebrand():
                 new = OLD_ICON.sub(lambda m: ICON.replace("<svg ", f'<svg height="{m.group(1)}" ', 1), new)
                 new = new.replace("TharwaFx", "TharwaFX")
                 if f.endswith(".html"):
+                    new = re.sub(r'class="light( [^"]*)?"', lambda m: 'class="alt' + (m.group(1) or '') + '"', new)
                     new = re.sub(r'style="([^"]*)"', lambda m: 'style="' + brand_colours(m.group(1)) + '"', new)
                 if new != text:
                     open(path, "w", encoding="utf-8").write(new)
@@ -462,8 +463,19 @@ def images(s, sid, lang):
         s = s.replace('#000 70%);border-bottom:1px solid #1e1e1e">',
                       '#000 70%);border-bottom:1px solid #1e1e1e">' + media("home-brand", "home-brand" if lang == "en" else "home-brand-ar", "hero-img hero-v2 hero-brand", eager=True), 1)
         s = s.replace('<div style="border-bottom:1px solid #1e1e1e;padding:28px 0"><div class="wrap g5">', '<div class="stats"><div class="wrap g5">', 1)
-        # The market board is frosted glass, so the globe shows through it.
+        # The hero shows the 3D brand mark whole (as on the brand sheet), so the live market board moves down
+        # to open the markets section beside its heading.
         s = s.replace('<div><div class="row sb mb16"><b>', '<div class="glass-board"><div class="row sb mb16"><b>', 1)
+        s = s.replace('<div class="wrap" style="position:relative;display:grid;grid-template-columns:1fr 600px;', '<div class="wrap hero-grid" style="position:relative;display:grid;grid-template-columns:1fr 600px;', 1)
+        b0 = s.index('<div class="glass-board">')
+        b1 = div_end(s, b0)
+        board, s = s[b0:b1], s[:b0] + s[b1:]
+        ar = lang == "ar"
+        kick, lead = (("الأسواق", "العملات والمعادن والمؤشرات والأسهم والسلع والعملات الرقمية، كلها من حساب MT5 واحد.") if ar else
+                      ("Markets", "Currencies, metals, indices, stocks, commodities and crypto, all from one MT5 account."))
+        s = re.sub(r'<div class="row sb mb32" style="align-items:flex-end">(<h2[^>]*>[^<]*</h2>)(<a class="lk"[^>]*>[^<]*</a>)</div>',
+                   lambda m: (f'<div class="mkt-head"><div class="mkt-copy"><span class="k">{kick}</span>{m.group(1)}'
+                              f'<p>{lead}</p>{m.group(2)}</div>{board}</div>'), s, count=1)
         # The hero's way in to the AI page.
         new, label = ("جديد", "تداول بمساعدة الذكاء الاصطناعي") if lang == "ar" else ("New", "Trade with AI")
         pill = (f'<a class="ai-pill" href="{localize("/ai", lang)}"><span class="ai-dot"></span>{new}<b>{label}</b>'
